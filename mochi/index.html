@@ -8,7 +8,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F6C3CB">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link id="fonts" rel="preload" as="style" data-href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap"></noscript>
+<link rel="preload" as="fetch" crossorigin href="frames/poster/tear-d.webp" media="(min-width: 768px) and (orientation: landscape)">
+<link rel="preload" as="fetch" crossorigin href="frames/poster/tear-m.webp" media="(max-width: 767px), (orientation: portrait)">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,7 +33,7 @@
 <main id="top">
   <section class="hero" aria-labelledby="name">
     <h1 class="title" id="name"><span class="title-text">咚咚糬</span><svg class="title-art" aria-hidden="true"><path/></svg></h1>
-    <img class="still" src="frames/tear/000.webp" width="1600" height="1000" alt="">
+    <img class="still" data-src="frames/tear-d/000.webp" width="1600" height="1000" alt="">
     <div class="hero-foot">
       <p class="lead">凌晨四點開始搗的手工麻糬。<br>當天做，當天賣完，不隔夜。</p>
       <p class="hint">抓住麻糬，往旁邊拉</p>
@@ -42,11 +45,11 @@
     <div class="make-pin">
       <h2 class="make-h" id="make-h">你早上買到的這顆，<br>要從前一晚十點說起。</h2>
       <ol class="steps">
-        <li class="step"><img class="shot" src="frames/soak-d/026.webp" width="1600" height="1000" loading="lazy" alt="一盆泡在水裡的圓糯米"><h3>泡米</h3><p class="when">前一晚 10:00</p><p class="how">圓糯米洗三遍，泡到用指甲一掐就斷。泡得不夠，蒸出來會有米心。</p></li>
-        <li class="step"><img class="shot" src="frames/steam-d/024.webp" width="1600" height="1000" loading="lazy" alt="木桶裡冒著蒸氣的糯米"><h3>蒸米</h3><p class="when">凌晨 4:00</p><p class="how">木桶大火蒸四十分鐘。中途掀一次蓋，那一桶就得重來。</p></li>
-        <li class="step"><img class="shot" src="frames/pound-d/023.webp" width="1600" height="1000" loading="lazy" alt="木杵從臼裡提起，黏著拉長的米糰"><h3>搗打</h3><p class="when">凌晨 4:50</p><p class="how">趁燙搗六百下。看不見米粒、拉起來不斷，才算好。</p><p class="count" aria-live="polite" hidden>點麻糬，幫忙搗一下</p></li>
-        <li class="step"><img class="shot" src="frames/wrap-d/018.webp" width="1600" height="1000" loading="lazy" alt="米皮包住一半的花生餡"><h3>包餡</h3><p class="when">清晨 5:40</p><p class="how">花生餡前一天先炒好，留一點顆粒。每顆三十五公克，靠手抓，不用模具。</p></li>
-        <li class="step"><img class="shot" src="frames/powder-d/014.webp" width="1600" height="1000" loading="lazy" alt="麻糬在木盤裡裹上花生粉"><h3>裹粉</h3><p class="when">早上 6:30</p><p class="how">滾上現磨的花生粉，裝盤。八點開門，賣完就收。</p></li>
+        <li class="step"><img class="shot" data-src="frames/soak-d/026.webp" width="1600" height="1000" loading="lazy" alt="一盆泡在水裡的圓糯米"><h3>泡米</h3><p class="when">前一晚 10:00</p><p class="how">圓糯米洗三遍，泡到用指甲一掐就斷。泡得不夠，蒸出來會有米心。</p></li>
+        <li class="step"><img class="shot" data-src="frames/steam-d/024.webp" width="1600" height="1000" loading="lazy" alt="木桶裡冒著蒸氣的糯米"><h3>蒸米</h3><p class="when">凌晨 4:00</p><p class="how">木桶大火蒸四十分鐘。中途掀一次蓋，那一桶就得重來。</p></li>
+        <li class="step"><img class="shot" data-src="frames/pound-d/023.webp" width="1600" height="1000" loading="lazy" alt="木杵從臼裡提起，黏著拉長的米糰"><h3>搗打</h3><p class="when">凌晨 4:50</p><p class="how">趁燙搗六百下。看不見米粒、拉起來不斷，才算好。</p><p class="count" aria-live="polite" hidden>點麻糬，幫忙搗一下</p></li>
+        <li class="step"><img class="shot" data-src="frames/wrap-d/018.webp" width="1600" height="1000" loading="lazy" alt="米皮包住一半的花生餡"><h3>包餡</h3><p class="when">清晨 5:40</p><p class="how">花生餡前一天先炒好，留一點顆粒。每顆三十五公克，靠手抓，不用模具。</p></li>
+        <li class="step"><img class="shot" data-src="frames/powder-d/014.webp" width="1600" height="1000" loading="lazy" alt="麻糬在木盤裡裹上花生粉"><h3>裹粉</h3><p class="when">早上 6:30</p><p class="how">滾上現磨的花生粉，裝盤。八點開門，賣完就收。</p></li>
       </ol>
       <nav class="rail" aria-label="製作步驟" hidden></nav>
     </div>

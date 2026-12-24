@@ -92,7 +92,7 @@
   const steps = $$('.step'), head = $('.make-h'), names = steps.map(s => $('h3', s).textContent);
   steps.forEach(s => { const h = $('h3', s); h.setAttribute('aria-label', h.textContent); h.innerHTML = [...h.textContent].map(c => `<span aria-hidden="true">${c}</span>`).join(''); });
   const show = i => {
-    if (i === stepNow) return; const old = [head, ...steps][stepNow + 1]; stepNow = i; const all = [head, ...steps], next = all[i + 1]; last = '';
+    if (i === stepNow) return; const old = [head, ...steps][stepNow + 1]; stepNow = i; Shot.focus = Math.max(0, Math.min(N, i + 1)); Shot.pump(); const all = [head, ...steps], next = all[i + 1]; last = '';
     all.forEach(e => { if (e !== next && e !== old) { gsap.killTweensOf(e); gsap.set(e, { autoAlpha: 0 }); } });
     if (old && old !== next) gsap.to(old, { autoAlpha: 0, duration: .16, overwrite: true });
     if (next) { gsap.to(next, { autoAlpha: 1, duration: .2, delay: .08, overwrite: true }); const ch = $$('h3 span', next); if (ch.length) gsap.fromTo(ch, { scaleY: .25, scaleX: 1.35 }, { scaleY: 1, scaleX: 1, duration: 1.1, ease: 'elastic.out(1,.42)', stagger: .07, delay: .06, overwrite: true }); }
@@ -101,16 +101,19 @@
     tone(i >= N ? SHOP.end : i >= 0 ? SHOP.steps[i] : i === -1 ? SHOP.steps[0] : SHOP.hero);
   };
 
+  /* 網頁字體的樣式表很大，等首圖和各步驟的代表圖到了才載，慢速網路才不會卡住畫面 */
+  const fonts = () => { const l = document.getElementById('fonts'); if (l && l.dataset.href) { l.href = l.dataset.href; l.rel = 'stylesheet'; l.dataset.href = ''; } };
   /* ---- 兩種模式 ---- */
   const mm = gsap.matchMedia();
   mm.add({ live: '(prefers-reduced-motion: no-preference)', calm: '(prefers-reduced-motion: reduce)', narrow: NARROW }, ctx => {
     const { live, narrow } = ctx.conditions, side = narrow ? 'm' : 'd'; let gone = false;
     root.classList.toggle('live', live); resize(); title.layout(); H = pose(); tone(SHOP.hero);
-    if (!live) { H.r *= .98; title.draw([{ x: H.x, y: H.y - window.scrollY, r: H.r }], 1); const w = H.r / BUN.r; $('.still').style.cssText = `width:${w}px;left:${H.x - w * BUN.cx}px;top:${H.y - w * .625 * BUN.cy}px`; return; }
+    if (!live) { document.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); fonts(); H.r *= .98; title.draw([{ x: H.x, y: H.y - window.scrollY, r: H.r }], 1); const w = H.r / BUN.r; $('.still').style.cssText = `width:${w}px;left:${H.x - w * BUN.cx}px;top:${H.y - w * .625 * BUN.cy}px`; return; }
     $('.still').style.cssText = '';
-    hero = hero || new Shot('frames/tear', SHOP.hero.count); hero.wake(); shots = SHOP.steps.map(s => new Shot(`frames/${s.id}-${side}`, s.count)); shots.forEach(s => s.sleep());
-    // 首屏先載，步驟依序在背景補
-    hero.load(() => root.classList.add('ready')).then(async () => { for (const s of shots) { if (gone) return; await s.load(); } });
+    hero = new Shot(`frames/tear-${side}`, SHOP.hero.count, 0); hero.wake(); shots = SHOP.steps.map((s, i) => new Shot(`frames/${s.id}-${side}`, s.count, i + 1)); shots.forEach(s => s.sleep());
+    // 先要每一段的小代表圖（首屏最先），再開始抓連續畫面；順序由 shots.js 依目前捲到哪裡決定
+    const seen = () => root.classList.add('ready'); setTimeout(fonts, 4000);
+    hero.poster(`frames/poster/tear-${side}.webp`, seen).then(() => Promise.all(shots.map(s => s.poster(`frames/poster/${s.dir.slice(7)}.webp`)))).then(() => { fonts(); if (gone) return; hero.load(seen); shots.forEach(s => s.load()); });
 
     let intro = null; grab.hidden = false; stepNow = -3; gsap.set([head, rail, ...steps], { autoAlpha: 0 });
     if (window.scrollY < 10) {
@@ -128,7 +131,7 @@
     rail.hidden = false; rail.innerHTML = ''; names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => window.scrollTo({ top: vh() * (1 + i + [.5, .5, .06, .5, .5][i]), behavior: 'smooth' }); rail.append(b); });
     $$('button', rail).forEach((b, n) => { if (n === stepNow) b.setAttribute('aria-current', 'step'); });
     gsap.ticker.add(render);
-    return () => { gone = true; gsap.ticker.remove(render); st.kill(); if (intro) intro.kill(); gsap.killTweensOf(V); shots.forEach(s => s.sleep()); Object.assign(I, { push: 1, size: 1, y: 0 }); root.classList.remove('live'); rail.hidden = grab.hidden = true; stage.style.transform = ''; foot.style.cssText = ''; gsap.set([head, ...steps], { clearProps: 'all' }); };
+    return () => { gone = true; gsap.ticker.remove(render); st.kill(); if (intro) intro.kill(); gsap.killTweensOf(V); [hero, ...shots].forEach(s => s.drop()); Object.assign(I, { push: 1, size: 1, y: 0 }); root.classList.remove('live'); rail.hidden = grab.hidden = true; stage.style.transform = ''; foot.style.cssText = ''; gsap.set([head, ...steps], { clearProps: 'all' }); };
   });
 
   let rw = window.innerWidth;

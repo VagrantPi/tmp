@@ -60,7 +60,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fiction{margin-top:2.6em;font-size:13px;line-height:1.75;opacity:.8}
 .fiction a{margin-left:.5em}
 
+/* ---- 靜態版：不支援 3D 或使用者要求減少動態時，每個時段配一張畫面 ---- */
+.still .rail,.still .clock,.still .hint,.still .before,.still .floors,.still .switch{display:none}
+.still .bar{position:absolute}
+.still .hero,.still .stop{background:center/cover no-repeat}
+.still #do,.still #work,.still #material{--ink:#14161A;--paper:#DCDDD9}
+.still .hero{background-image:url(assets/still-0.webp)}
+.still #do{background-image:url(assets/still-1.webp)}
+.still #work{background-image:url(assets/still-2.webp)}
+.still #material{background-image:url(assets/still-3.webp)}
+.still #process{background-image:url(assets/still-4.webp)}
+.still #book{background-image:url(assets/still-5.webp)}
+
 @media (max-width:767px),(orientation:portrait){
+  .still .hero{background-image:url(assets/still-0-m.webp)}
+  .still #do{background-image:url(assets/still-1-m.webp)}
+  .still #work{background-image:url(assets/still-2-m.webp)}
+  .still #material{background-image:url(assets/still-3-m.webp)}
+  .still #process{background-image:url(assets/still-4-m.webp)}
+  .still #book{background-image:url(assets/still-5-m.webp)}
   body{font-size:16px}
   .brand span{display:none}
   .rail{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:var(--pad);right:var(--pad);translate:none;grid-auto-flow:column;justify-content:space-between;justify-items:center}

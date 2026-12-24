@@ -12,7 +12,7 @@ function stateAt(p) {
 const clock = t => { const m = Math.round(t * 12) * 5; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
 let room;
-try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) throw new Error('使用者要求減少動態'); room = await createRoom($('.stage')); } catch (e) { console.info('改用靜態版面：', e.message); }
+try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) throw new Error('使用者要求減少動態'); room = await createRoom($('.stage')); } catch (e) { console.info('改用靜態版面：', e.message); root.classList.add('still'); }
 if (room) {
   root.classList.add('live'); room.resize();
   const T = { p: 0, rise: 0, wall: 0, lamp: 0 }, hand = { az: 0, el: 0, vaz: 0, vel: 0, taz: 0, tel: 0, held: false }, clockEl = $('.clock'), rail = $('.rail');
@@ -20,6 +20,7 @@ if (room) {
   const apply = () => {
     const L = stateAt(T.p); L.az += hand.az; L.el = L.power > 0 ? Math.max(1.5, L.el + hand.el - (1 - T.rise) * 7.2) : L.el; L.power *= T.rise;
     L.amb *= lerp(1, .62, T.wall) * lerp(.3, 1, T.rise);
+    L.amb += clamp(0, 1, (L.t - 19) / 1.5) * (1 - T.lamp) * .15;   // 關燈後留一點月光
     room.light(L); room.view(L.pos, L.at, L.fov); clockEl.textContent = clock(L.t);
     const s = clamp(0, N - 1, Math.round(T.p)); if (s !== stop) { stop = s; root.style.setProperty('--ink', DAY[s].ink); root.style.setProperty('--paper', DAY[s].paper); $$('a', rail).forEach((a, i) => i === s ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
     const night = clamp(0, 1, (L.t - 19) / 1.5) * (lampWanted ? 1 : 0); if (Math.abs(night - T.lamp) > .001) { T.lamp = night; room.lampLevel(night); }
@@ -30,7 +31,7 @@ if (room) {
   pad.addEventListener('pointerdown', e => { if (e.button) return; start = { x: e.clientX, y: e.clientY, az: hand.az, el: hand.el }; hand.held = true; pad.setPointerCapture(e.pointerId); root.classList.add('pushed'); });
   pad.addEventListener('pointermove', e => { if (!start) return; hand.taz = clamp(-34, 34, start.az - (e.clientX - start.x) / window.innerWidth * 70); hand.tel = clamp(-4, 9, start.el + (e.clientY - start.y) / window.innerHeight * 22); });
   const drop = () => { start = null; hand.held = false; hand.taz = hand.tel = 0; }; pad.addEventListener('pointerup', drop); pad.addEventListener('pointercancel', drop);
-  addEventListener('keydown', e => { if (e.target.closest('button,a,input')) return; const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (d) { hand.vaz += d * 60; root.classList.add('pushed'); } });   // 鍵盤左右鍵也能推
+  addEventListener('keydown', e => { if (e.target.closest?.('button,a,input')) return; const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (d) { hand.vaz += d * 60; root.classList.add('pushed'); } });   // 鍵盤左右鍵也能推
 
   /* 捲動 = 時間。一個畫面高是三小時 */
   const follow = gsap.quickTo(T, 'p', { duration: .7, ease: 'power3' }), read = () => follow(clamp(0, N - 1, window.scrollY / window.innerHeight));
@@ -50,7 +51,7 @@ if (room) {
   let last = '';
   gsap.ticker.add((time, dt) => {
     if (document.hidden) return; spring(Math.min(dt, 50) / 1000);
-    const key = [T.p, T.rise, T.wall, hand.az, hand.el, innerWidth, innerHeight].map(n => n.toFixed(4)).join(); if (key !== last) { last = key; apply(); }
+    const key = [T.p, T.rise, T.wall, T.lamp, hand.az, hand.el, innerWidth, innerHeight].map(n => n.toFixed(4)).join(); if (key !== last) { last = key; apply(); }
     room.render();
   });
   addEventListener('resize', () => { room.resize(); last = ''; });

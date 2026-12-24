@@ -1,1 +1,4 @@
 .DS_Store
+# 算圖原始畫面，體積大，可用 mochi/tools/render 重算
+mochi/.frames/
+__pycache__/

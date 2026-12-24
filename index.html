@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示範網站</title>
+<meta name="description" content="網站示範作品入口。店家與內容皆為虛構。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--pad:clamp(20px,4vw,64px)}
+body{font:400 17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1c2430;background:#fff}
+header{padding:clamp(40px,9vh,110px) var(--pad) clamp(28px,5vh,60px);display:flex;flex-wrap:wrap;gap:12px 48px;align-items:baseline;justify-content:space-between}
+h1{font-weight:900;font-size:clamp(40px,7vw,104px);line-height:1.1;letter-spacing:-.03em}
+p{text-wrap:balance}
+header p{max-width:24em}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr))}
+li a{display:grid;grid-template-rows:1fr auto;height:100%;color:var(--ink);background:var(--bg);text-decoration:none}
+li img{display:block;width:100%;height:auto;aspect-ratio:16/10;max-height:74vh;object-fit:cover;object-position:50% 0}
+.info{padding:26px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:6px 40px;align-items:baseline}
+h2{font-weight:900;font-size:clamp(26px,3vw,42px);line-height:1.2}
+.go{margin-left:auto;font-weight:900;border-bottom:3px solid}
+li a:hover .go{border-bottom-width:6px}
+:focus-visible{outline:4px solid #1c2430;outline-offset:-8px}
+footer{padding:36px var(--pad) 48px;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>示範網站</h1><p>每一個都能實際操作。店家、地址、價格與內容全部虛構。</p></header>
+<main>
+  <ul>
+    <!-- 新增網站：把網站放進新資料夾、封面放進 covers/，再複製這一段 <li> 修改 -->
+    <li style="--bg:#F6C3CB;--ink:#5A1728">
+      <a href="mochi/">
+        <img src="covers/mochi.webp" width="1440" height="900" alt="咚咚糬首頁：一顆白麻糬把巨大的店名擠開">
+        <div class="info"><h2>咚咚糬</h2><p>麻糬老店的一頁式形象網站。拉拉看那顆麻糬。</p><span class="go">打開網站</span></div>
+      </a>
+    </li>
+  </ul>
+</main>
+<footer>內容皆為虛構示範，請勿下單或聯絡。</footer>
+</body>
+</html>

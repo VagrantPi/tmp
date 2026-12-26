@@ -6,6 +6,7 @@
 |---|---|
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |
 | `sanshi/` | 三十件，網版印 T 恤品牌（平面設計，SVG、Canvas 2D、GSAP），製作中 |
+| `wuhua/` | 五畫，小吃店形象頁＋菜單＋點餐（SVG、GSAP），製作中。換店家先改 `content.js`，測試：`node --test wuhua/test/order.test.mjs` |
 
 ## 新增一個網站
 1. 新增資料夾，裡面放 `index.html`，資源一律用相對路徑。

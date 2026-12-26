@@ -1,0 +1,87 @@
+@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2) format("woff2");font-display:swap}
+:root{--slip:#FFD93B;--ink:#1D3FBB;--red:#E4322B}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:500 17px/1.6 WH,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--ink);overflow-wrap:anywhere}
+button,select{font:inherit;color:inherit;background:none;border:0;border-radius:0}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+ul{list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+
+.shop{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,36vw,580px);min-height:100svh}
+/* 桌面 */
+.desk{position:sticky;top:0;background:var(--ink);height:100svh;overflow:hidden;color:#fff;display:flex;flex-direction:column;padding:clamp(20px,3vw,44px)}
+.hours{font-weight:900;font-size:clamp(18px,1.7vw,26px);line-height:1.5}
+.sign{display:flex;gap:5%;margin:auto 0;transform:translateY(-2vh)}
+.sticks{position:absolute;left:clamp(20px,3vw,44px);bottom:clamp(28px,6vh,64px);width:min(58%,560px)}
+.sign svg{width:47.5%;max-height:58svh;overflow:visible}
+.sign path{fill:none;stroke:#fff;stroke-width:7}
+.dishes{position:absolute;inset:clamp(96px,14vh,140px) 0 0}
+.dish{position:absolute;left:-100px;top:-100px;width:200px;height:200px;will-change:transform}
+.dish svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* 點菜單 */
+.slip{position:relative;background:var(--slip);display:flex;flex-direction:column;min-height:100svh;padding:clamp(16px,2.6vh,30px) clamp(18px,2vw,32px) 0 clamp(30px,2.8vw,46px)}
+.slip::before{content:"";position:absolute;left:-7px;top:0;bottom:0;width:14px;background:radial-gradient(circle,var(--ink) 6.5px,transparent 7px) 0 4px/14px 22px}
+.slip header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px}
+h2{font-weight:900;font-size:clamp(25px,2.2vw,34px);line-height:1.2}
+label{white-space:nowrap;font-size:16px}
+select{font-weight:900;min-height:44px;padding:0 6px;border-bottom:2px solid;cursor:pointer}
+.menu{flex:1;display:flex;flex-direction:column;border-top:4px solid}
+.menu section{display:grid;grid-template-columns:2.1em 1fr;border-bottom:2px solid;flex:4}
+h3{font-weight:900;font-size:17px;writing-mode:vertical-rl;letter-spacing:.14em;display:grid;place-items:center;background:var(--ink);color:var(--slip)}
+.menu ul{display:flex;flex-direction:column}
+.row{position:relative;flex:1;min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) 44px 2.4em 144px 44px;align-items:center;padding-left:12px}
+.row+.row{border-top:1px solid}
+.row>*{grid-row:1;pointer-events:none}
+.row>button:not(:disabled){pointer-events:auto}
+.add{position:absolute;inset:0;width:100%}
+.name{grid-column:1;font-weight:900;font-size:clamp(19px,1.5vw,23px);line-height:1.2;white-space:nowrap}
+.name small{font-size:.74em;margin-left:.45em;font-weight:500}
+.hot{grid-column:2;position:relative;width:44px;height:44px;font-weight:900}
+.hot:disabled{opacity:0}
+.hot svg{position:absolute;inset:2px;width:40px;height:40px;fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s}
+.hot[aria-pressed=true] svg{stroke-dashoffset:0}
+.price{grid-column:3;text-align:right;font-weight:900;font-size:19px;font-variant-numeric:tabular-nums}
+.tally{grid-column:4;display:flex;padding-left:12px;height:32px;align-items:center;white-space:nowrap}
+.tally svg{flex:none;width:33px;height:30px;overflow:visible}
+.tally path{fill:none;stroke:var(--red);stroke-width:4.6;stroke-linecap:round}
+.less{grid-column:5;position:relative;width:44px;height:44px;display:grid;place-items:center}
+.less:disabled{visibility:hidden}
+.less svg{width:24px;height:24px;stroke:var(--ink);stroke-width:4}
+.out .name,.out .price{text-decoration:line-through;text-decoration-thickness:2px}
+@media(hover:hover){.row:has(.add:not(:disabled):hover){background:#FFE778}.send:not(:disabled):hover{background:#142D8C}}
+.slip footer{position:sticky;bottom:0;background:var(--slip);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:14px 0 max(16px,env(safe-area-inset-bottom))}
+.total{display:flex;align-items:baseline;font-weight:900}
+.total span{min-width:4.2em}.total small{font-size:16px;margin-right:4px}
+.total b{font-size:clamp(34px,3vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+.send{background:var(--ink);color:#fff;font-weight:900;font-size:20px;min-height:56px;padding:0 28px}
+.send:disabled{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px}
+.send:focus-visible{outline-color:#fff;outline-offset:-6px}
+.note{width:100%;font-weight:900}.note:empty{display:none}
+.pencil{position:absolute;left:0;top:0;width:104px;height:104px;pointer-events:none;visibility:hidden;z-index:2}
+.foot{background:#fff;padding:26px clamp(20px,3vw,44px) 34px;display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}
+.foot a{color:inherit;font-weight:900;min-height:44px}
+.foot p{max-width:46em}
+
+@media(max-width:900px),(orientation:portrait){
+  .shop{grid-template-columns:minmax(0,1fr)}
+  .desk{height:clamp(230px,37svh,460px);z-index:3;padding:14px 18px 22px;overflow:visible;clip-path:inset(0 0 -8px)}
+  .desk::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;background:radial-gradient(circle,var(--ink) 6.5px,transparent 7px) 4px 0/22px 14px}
+  .hours{font-size:clamp(15px,2.5vw,20px);line-height:1.45}
+  .sticks{display:none}
+  .sign{margin:12px 0 0;transform:none;flex:1;min-height:0;justify-content:center;gap:7%}
+  .sign svg{width:auto;height:100%;max-width:44%}
+  .dishes{top:62px}
+  .slip{padding:20px 14px 0;min-height:0}
+  .slip::before{content:none}
+  .row{min-height:54px;grid-template-columns:minmax(0,1fr) 44px 2.1em 104px 44px;padding-left:10px}
+  .tally{padding-left:8px}.tally svg{width:24px;height:28px}
+  .slip footer{z-index:3}
+  .pencil{width:84px;height:84px}
+}
+@media(max-width:374px){h2{font-size:21px}.row{grid-template-columns:minmax(0,1fr) 40px 1.9em 84px 40px}.tally svg{width:19px}.name{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

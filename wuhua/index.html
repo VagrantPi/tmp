@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>五畫｜米粉湯、乾麵、黑白切</title>
+<meta name="description" content="五畫小吃店，點一下畫一筆，菜就上桌。（虛構示範網站）">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1D3FBB">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/gsap.min.js"></script>
+<link rel="modulepreload" href="content.js"><link rel="modulepreload" href="js/order.js"><link rel="modulepreload" href="js/dishes.js"><link rel="modulepreload" href="js/table.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="shop">
+  <div class="desk">
+    <p class="hours">賣米粉湯、乾麵和黑白切。<br>早上六點到下午兩點，週三休息。</p>
+    <h1 class="sign"><span class="sr">五畫</span>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 12H90"/><path d="M47 12L34 90"/><path d="M17 47H73L68 90"/><path d="M2 90H98"/></svg>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 10H78V34.5"/><path d="M3 20.5H97"/><path d="M22 31H81.5"/><path d="M13 41H87"/><path d="M6 51H94"/><path d="M50 0V60"/><path d="M24 58V87"/><path d="M24 61.5H76V87"/><path d="M24 72.5H76"/><path d="M50 61.5V83"/><path d="M24 83.5H76"/><path d="M2 95.5H98"/></svg>
+    </h1>
+    <svg class="sticks" viewBox="0 0 560 60" aria-hidden="true"><path fill="#FFD93B" d="M0 6L560 0V14L0 12ZM4 44L560 34V48L4 50Z"/><path fill="#E4322B" d="M420 1.5L560 0V14L420 13.6ZM420 36.5L560 34V48L420 48.5Z"/></svg>
+    <div class="dishes" aria-hidden="true"></div>
+  </div>
+
+  <section class="slip" aria-labelledby="how">
+    <header>
+      <h2 id="how">點一下，畫一筆。</h2>
+      <label>坐哪裡 <select id="where"></select></label>
+    </header>
+    <div class="menu"></div>
+    <footer>
+      <p class="total"><span></span><small>NT$</small><b>0</b></p>
+      <button type="button" class="send" disabled>送出點單</button>
+      <p class="note" role="alert"></p>
+    </footer>
+    <svg class="pencil" viewBox="0 0 150 150" aria-hidden="true"><path fill="#fff" d="M0 0L9 26L26 9Z"/><path fill="#E4322B" d="M0 0L4 11L11 4Z"/><path fill="#E4322B" d="M9 26L26 9L126 109L109 126Z"/><path fill="#1D3FBB" d="M109 126L126 109L140 123A12 12 0 0 1 123 140Z"/></svg>
+  </section>
+  <p class="say sr" role="status"></p>
+</main>
+<footer class="foot">
+  <p>五畫是虛構的示範店家，菜色與價格都不是真的，不會真的送單，也不收集資料。送單、叫號和店家端還在製作。</p>
+  <a href="../">看其他示範網站</a>
+</footer>
+</body>
+</html>

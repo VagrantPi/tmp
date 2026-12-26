@@ -1,4 +1,4 @@
-import { SHOP } from '../content.js?v=3334f8f0'; import { Cart, Orders } from './order.js?v=3334f8f0'; import { Table } from './table.js?v=3334f8f0'; import { createTill } from './pay.js?v=3334f8f0'; import { Rail } from './rail.js?v=3334f8f0';
+import { SHOP } from '../content.js?v=75f97c2a'; import { Cart, Orders } from './order.js?v=75f97c2a'; import { Table } from './table.js?v=75f97c2a'; import { createTill } from './pay.js?v=75f97c2a'; import { Rail } from './rail.js?v=75f97c2a';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
 const cart = new Cart(SHOP, store), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm), rail = new Rail($('.plates'), calm);
@@ -57,8 +57,20 @@ const till = createTill({ box: $('.till'), shop: SHOP, cart, orders, calm, place
   sum(`點單送出，${o.no} 號`);
 } });
 $('.slip .send').onclick = () => till.checkout();
-$('.till').addEventListener('close', () => { if (!cart.count) $(bar.classList.contains('show') ? '.bar .mine' : '.slip .mine').focus({ preventScroll: true }); });
-document.querySelectorAll('.mine').forEach(b => { b.onclick = () => till.history(); });
+$('.till').addEventListener('close', () => { news(); if ($('.till').open) return; if (!cart.count) $(bar.classList.contains('show') ? '.bar .mine' : '.slip .mine').focus({ preventScroll: true }); });
+document.querySelectorAll('.mine').forEach(b => { b.onclick = () => { orders.load(); till.history(); }; });
+
+/* 叫號：店家按「做好了」，這裡就跳出號碼。看過的不會再跳，店家再叫一次才會 */
+const title = document.title; let told = 0; try { told = +store?.getItem('dingbo.told') || 0; } catch { /* 同上 */ }
+function news() {
+  orders.load(); till.refresh();
+  const o = orders.list.filter(o => !o.demo && o.state === 'ready' && o.called > told).sort((a, b) => a.called - b.called)[0];
+  if (!o) return; document.title = `${o.no} 號好了｜丁伯牛肉麵`; if (!till.hailing(o)) return;
+  told = o.called; try { store?.setItem('dingbo.told', told); } catch { /* 同上 */ } $('.say').textContent = `${o.no} 號，餐點好了`;
+}
+$('.till').addEventListener('close', () => { document.title = title; });
+addEventListener('storage', e => { if (!e.key || e.key === 'dingbo.orders') news(); });
+addEventListener('pageshow', news); document.addEventListener('visibilitychange', () => { if (!document.hidden) news(); });
 
 /* 手機往下捲：桌子收成頂端一條桌邊，每一盤都在；點一下把整張桌子拉下來看 */
 const bar = $('.bar'), desk = $('.desk'), shop = $('.shop'), edge = $('.edge'); let peeking = false, from = 0;

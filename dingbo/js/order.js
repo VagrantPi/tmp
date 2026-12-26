@@ -42,22 +42,33 @@ export class Cart {
   }
 }
 
-/* 送出的點單。place() 會清空購物車，所以連按兩次也只會有一筆。 */
+/* 送出的點單，客人和店家共用。place() 會清空購物車，所以連按兩次也只會有一筆。
+   state：cooking 準備中、ready 叫號中、done 完成。called 是最近一次叫號的時間。
+   兩邊可能同時開著，所以每次寫入前都先讀最新的一份。接後端時換掉 load() 和 save()。 */
+const whole = n => Number.isInteger(n) && n >= 0, KEEP = 60;
 export class Orders {
   constructor(shop, storage) {
-    this.storage = storage; this.list = [];
-    const items = new Map(shop.menu.flatMap(g => g.items).map(i => [i.id, i])), whole = n => Number.isInteger(n) && n >= 0;
+    this.shop = shop; this.storage = storage; this.list = [];
+    this.items = new Map(shop.menu.flatMap(g => g.items).map(i => [i.id, i])); this.load();
+  }
+  valid(o) { return o && whole(o.no) && whole(o.at) && whole(o.table) && whole(o.total) && whole(o.off) && this.shop.pays.includes(o.pay) && Array.isArray(o.items) && o.items.length > 0 && o.items.every(l => l && this.items.has(l.id) && whole(l.qty) && whole(l.price)); }
+  load() {
     try {
-      const s = JSON.parse(storage?.getItem('dingbo.orders') || '[]');
-      if (Array.isArray(s)) this.list = s.filter(o => o && whole(o.no) && whole(o.at) && whole(o.table) && whole(o.total) && whole(o.off) && shop.pays.includes(o.pay) && Array.isArray(o.items) && o.items.length && o.items.every(l => l && items.has(l.id) && whole(l.qty) && whole(l.price)));
-    } catch { /* 存檔壞掉就當作沒有紀錄 */ }
+      const raw = this.storage?.getItem('dingbo.orders'); if (raw == null) return this.list;
+      const s = JSON.parse(raw); this.list = Array.isArray(s) ? s.filter(o => this.valid(o)).map(o => ({ ...o, state: ['ready', 'done'].includes(o.state) ? o.state : 'cooking', called: whole(o.called) ? o.called : 0 })) : [];
+    } catch { this.list = []; }
+    return this.list;
   }
-  place(cart, pay, off = 0, at = Date.now()) {
-    if (!cart.count) return null;
+  save() { try { this.storage?.setItem('dingbo.orders', JSON.stringify(this.list)); } catch { /* 無痕模式可能不給存 */ } }
+  place(cart, pay, off = 0, at = Date.now(), demo = false) {
+    if (!cart.count) return null; this.load();
     const items = [...cart.lines].map(([id, l]) => ({ id, qty: l.qty, spicy: l.spicy, price: cart.items.get(id).price }));
-    const o = { no: (this.list.at(-1)?.no ?? 100) + 1, at, table: cart.table, pay, off, total: cart.total, items };
-    this.list = [...this.list, o].slice(-20);
-    try { this.storage?.setItem('dingbo.orders', JSON.stringify(this.list)); } catch { /* 無痕模式可能不給存 */ }
-    cart.clear(); return o;
+    const o = { no: (this.list.at(-1)?.no ?? 100) + 1, at, table: cart.table, pay, off, total: cart.total, items, state: 'cooking', called: 0, ...(demo && { demo }) };
+    this.list = [...this.list, o].slice(-KEEP); this.save(); cart.clear(); return o;
   }
+  edit(no, change) { this.load(); const o = this.list.find(o => o.no === no); if (!o || change(o) === false) return null; this.save(); return o; }
+  strike(no, i) { return this.edit(no, o => { const l = o.items[i]; if (!l || o.state !== 'cooking') return false; l.ok = !l.ok; }); }
+  call(no, at = Date.now()) { return this.edit(no, o => { if (o.state === 'done') return false; o.state = 'ready'; o.called = Math.max(at, o.called + 1); }); }
+  back(no) { return this.edit(no, o => { if (o.state === 'cooking') return false; o.state = o.state === 'done' ? 'ready' : 'cooking'; }); }
+  finish(no) { return this.edit(no, o => { if (o.state !== 'ready') return false; o.state = 'done'; }); }
 }

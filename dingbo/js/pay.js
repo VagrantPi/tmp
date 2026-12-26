@@ -6,12 +6,14 @@ export const PAYS = {
   px: { name: '全支付', point: '全點', off: 20 },
   counter: { name: '到櫃檯結' },
 };
+const STATE = { cooking: '準備中', ready: '好了', done: '完成' };
 const $n = n => n.toLocaleString('en-US');
 const place = t => t ? `${t} 號桌` : '外帶';
-const when = at => { const d = new Date(at), z = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const when = at => { const d = new Date(at), z = n => String(n).padStart(2, '0'); return `${d.toDateString() === new Date().toDateString() ? '' : `${d.getMonth() + 1}/${d.getDate()} `}${z(d.getHours())}:${z(d.getMinutes())}`; };
 
 export function createTill({ box, shop, cart, orders, calm, placed }) {
-  let step = '', pay = shop.pays[0], points = false, busy = false, order = null;
+  let step = '', pay = shop.pays[0], points = false, busy = false, order = null, hail = null;
+  const mine = () => orders.list.filter(o => !o.demo);
   const lines = list => `<ul class="lines">${list.map(l => `<li><span>${cart.items.get(l.id).name}${l.spicy ? '<em>加辣</em>' : ''}</span><span>${l.qty} 份</span><span>${$n(l.qty * l.price)}</span></li>`).join('')}</ul>`;
   const now = () => [...cart.lines].map(([id, l]) => ({ id, qty: l.qty, spicy: l.spicy, price: cart.items.get(id).price }));
   const off = () => points ? PAYS[pay].off : 0;
@@ -42,10 +44,13 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
     wait: () => `<div class="wait"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><path pathLength="1" d="M24 41L36 53L57 29"/></svg><h2 tabindex="-1" role="status">處理中</h2><p>${PAYS[pay].name}</p></div>`,
 
     done: () => `<div class="paper"><h2 tabindex="-1">${order.pay === 'counter' ? '點單送出了' : '結帳完成'}</h2><p class="no"><b>${order.no}</b>號</p>
-      <p class="at">${order.table ? `餐點會送到 ${order.table} 號桌。` : '外帶請到櫃檯報號碼。'}${order.pay === 'counter' ? '結帳時跟櫃檯說號碼就好。' : ''}</p>${detail(order)}
-      <button type="button" class="send" data-do="close">回到菜單</button><button type="button" class="shut" data-do="list">看我的點單</button></div>`,
+      <p class="at">${order.table ? `餐點會送到 ${order.table} 號桌。` : '外帶請到櫃檯報號碼。'}做好了會在這裡叫號。${order.pay === 'counter' ? '結帳時跟櫃檯說號碼就好。' : ''}</p>${detail(order)}
+      <a class="peekin" href="kitchen.html">示範：到店家端叫這一號</a><button type="button" class="send" data-do="close">回到菜單</button><button type="button" class="shut" data-do="list">看我的點單</button></div>`,
 
-    list: () => `<div class="paper"><h2 tabindex="-1">我的點單</h2>${orders.list.length ? `<div class="past">${[...orders.list].reverse().map((o, i) => `<details${i ? '' : ' open'}><summary><b>${o.no} 號</b><span>${when(o.at)}</span><span>${$n(o.total - o.off)} 元</span></summary><p class="at">${place(o.table)}</p>${detail(o)}</details>`).join('')}</div><p class="hint">點單只存在這台裝置的瀏覽器裡。</p>` : '<p class="at">還沒送過點單。先去點一碗，送出後就會出現在這裡。</p>'}
+    call: () => `<div class="paper hail"><h2 tabindex="-1">餐點好了</h2><p class="no"><b>${hail.no}</b>號</p><p class="at">${hail.table ? `正要送到 ${hail.table} 號桌。` : '請到櫃檯拿餐點。'}${hail.pay === 'counter' ? `還沒結帳的話，跟櫃檯說 ${hail.no} 號。` : ''}</p>${lines(hail.items)}
+      <button type="button" class="send" data-do="close">知道了</button><button type="button" class="shut" data-do="list">看我的點單</button></div>`,
+
+    list: () => `<div class="paper"><h2 tabindex="-1">我的點單</h2>${mine().length ? `<div class="past">${mine().reverse().map((o, i) => `<details data-no="${o.no}"${i ? '' : ' open'}><summary><b>${o.no} 號</b><span class="st ${o.state}">${STATE[o.state]}</span><span>${when(o.at)}</span><span>${$n(o.total - o.off)} 元</span></summary><p class="at">${place(o.table)}</p>${detail(o)}</details>`).join('')}</div><p class="hint">點單只存在這台裝置的瀏覽器裡。</p>` : '<p class="at">還沒送過點單。先去點一碗，送出後就會出現在這裡。</p>'}
       <button type="button" class="send" data-do="close">回到菜單</button></div>`,
   };
   const detail = o => `${lines(o.items)}${o.off ? `<p class="kv"><span>${PAYS[o.pay].point}折抵</span><span>−${o.off}</span></p>` : ''}<p class="sum"><span>${PAYS[o.pay].name}</span><b><small>NT$</small>${$n(o.total - o.off)}</b></p>`;
@@ -59,7 +64,7 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
     if (quiet) return;
     box.scrollTop = 0; box.querySelector('h2').focus({ preventScroll: true });
     if (!calm && s !== 'wait') gsap.from(box.querySelector('.sheet,.paper') || box.querySelectorAll('.card,.mid,.rows,.go'), { y: s === 'px' ? 260 : 22, duration: .36, ease: 'power3.out', clearProps: 'transform' });
-    if (!calm && s === 'done') gsap.from(box.querySelector('.no b'), { scale: 1.7, rotation: -7, duration: .4, delay: .1, ease: 'power4.in', clearProps: 'transform' });
+    if (!calm && (s === 'done' || s === 'call')) gsap.from(box.querySelector('.no b'), { scale: 1.7, rotation: -7, duration: .4, delay: .1, ease: 'power4.in', clearProps: 'transform' });
   }
   const sleep = t => new Promise(r => setTimeout(r, t));
   async function confirm() {
@@ -85,5 +90,11 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
     else if (e.target.type === 'checkbox') { points = e.target.checked; go(step, true); box.querySelector('[type=checkbox]').focus({ preventScroll: true }); }
   });
   box.addEventListener('cancel', e => { if (busy) e.preventDefault(); else if (skin()) { e.preventDefault(); back(); } });
-  return { checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
+  /* 店家那邊有變動：清單開著就跟著更新；叫號只在沒有正在結帳時跳出來 */
+  function refresh() {
+    if (step !== 'list' || !box.open) return; const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.no)), top = box.scrollTop, at = document.activeElement?.closest?.('details')?.dataset.no;
+    go('list', true); box.querySelectorAll('details').forEach(d => { d.open = open.has(d.dataset.no); }); box.scrollTop = top; (at ? box.querySelector(`[data-no="${at}"] summary`) : box.querySelector('h2'))?.focus({ preventScroll: true });
+  }
+  function hailing(o) { if (busy || (box.open && !['done', 'list', 'call'].includes(step)) || (box.open && step === 'call')) return false; hail = o; go('call'); return true; }
+  return { refresh, hailing, checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
 }

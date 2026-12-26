@@ -32,7 +32,21 @@ test('送單：記下內容、清空、連按只算一筆、號碼連續', () =>
   c.add('pidan'); assert.equal(o.place(c, 'jko').no, 102);
   const again = new Orders(SHOP, s); assert.deepEqual(again.list, o.list); assert.equal(new Cart(SHOP, s).count, 0); assert.equal(new Cart(SHOP, s).table, 5);
 });
-test('點單紀錄壞掉也不會壞，只留最近 20 筆', () => {
+test('點單紀錄壞掉也不會壞，只留最近 60 筆', () => {
   for (const bad of ['{壞', '{}', 'null', '[null,{"no":1}]', '[{"no":1,"at":1,"table":0,"total":5,"off":0,"pay":"line","items":[{"id":"x","qty":1,"price":1}]}]']) assert.equal(new Orders(SHOP, mem({ 'dingbo.orders': bad })).list.length, 0);
-  const s = mem(), c = new Cart(SHOP, s), o = new Orders(SHOP, s); for (let i = 0; i < 25; i++) { c.add('pidan'); o.place(c, 'px'); } assert.equal(o.list.length, 20); assert.equal(o.list.at(-1).no, 125);
+  const s = mem(), c = new Cart(SHOP, s), o = new Orders(SHOP, s); for (let i = 0; i < 65; i++) { c.add('pidan'); o.place(c, 'px'); } assert.equal(o.list.length, 60); assert.equal(o.list.at(-1).no, 165);
+});
+test('店家：劃掉、叫號、再叫、退回、完成', () => {
+  const s = mem(), c = new Cart(SHOP, s), o = new Orders(SHOP, s); c.add('lurou'); c.add('pidan'); o.place(c, 'counter');
+  assert.equal(o.finish(101), null); assert.equal(o.strike(101, 9), null); assert.equal(o.strike(101, 1).items[1].ok, true); assert.equal(o.strike(101, 1).items[1].ok, false);
+  assert.equal(o.call(101, 50).state, 'ready'); assert.equal(o.strike(101, 0), null); assert.equal(o.call(101, 50).called, 51); assert.equal(o.back(101).state, 'cooking'); assert.equal(o.back(101), null);
+  o.call(101); assert.equal(o.finish(101).state, 'done'); assert.equal(o.call(101), null); assert.equal(o.back(101).state, 'ready'); assert.equal(o.call(999), null);
+});
+test('兩個分頁同時開著，不會互相蓋掉', () => {
+  const s = mem(), guest = new Orders(SHOP, s), shop = new Orders(SHOP, s), c = new Cart(SHOP, s);
+  c.add('pidan'); guest.place(c, 'line'); shop.call(101); c.add('lurou'); assert.equal(guest.place(c, 'jko').no, 102);
+  assert.deepEqual(shop.load().map(o => [o.no, o.state]), [[101, 'ready'], [102, 'cooking']]);
+});
+test('舊版存的點單沒有狀態，當作準備中', () => {
+  const o = new Orders(SHOP, mem({ 'dingbo.orders': '[{"no":101,"at":1,"table":0,"total":45,"off":0,"pay":"line","items":[{"id":"lurou","qty":1,"price":45}]}]' })); assert.equal(o.list[0].state, 'cooking');
 });

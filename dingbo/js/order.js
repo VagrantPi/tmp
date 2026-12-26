@@ -34,9 +34,30 @@ export class Cart {
     const n = Number(t); if (!Number.isInteger(n) || n < 0 || n > this.tables) return false;
     this.table = n; this.save(); return true;
   }
+  clear() { this.lines.clear(); this.save(); }
   get count() { let n = 0; for (const l of this.lines.values()) n += l.qty; return n; }
   get total() { let n = 0; for (const [id, l] of this.lines) n += l.qty * this.items.get(id).price; return n; }
   save() {
     try { this.storage?.setItem('dingbo.cart', JSON.stringify({ table: this.table, lines: Object.fromEntries(this.lines) })); } catch { /* 無痕模式可能不給存 */ }
+  }
+}
+
+/* 送出的點單。place() 會清空購物車，所以連按兩次也只會有一筆。 */
+export class Orders {
+  constructor(shop, storage) {
+    this.storage = storage; this.list = [];
+    const items = new Map(shop.menu.flatMap(g => g.items).map(i => [i.id, i])), whole = n => Number.isInteger(n) && n >= 0;
+    try {
+      const s = JSON.parse(storage?.getItem('dingbo.orders') || '[]');
+      if (Array.isArray(s)) this.list = s.filter(o => o && whole(o.no) && whole(o.at) && whole(o.table) && whole(o.total) && whole(o.off) && shop.pays.includes(o.pay) && Array.isArray(o.items) && o.items.length && o.items.every(l => l && items.has(l.id) && whole(l.qty) && whole(l.price)));
+    } catch { /* 存檔壞掉就當作沒有紀錄 */ }
+  }
+  place(cart, pay, off = 0, at = Date.now()) {
+    if (!cart.count) return null;
+    const items = [...cart.lines].map(([id, l]) => ({ id, qty: l.qty, spicy: l.spicy, price: cart.items.get(id).price }));
+    const o = { no: (this.list.at(-1)?.no ?? 100) + 1, at, table: cart.table, pay, off, total: cart.total, items };
+    this.list = [...this.list, o].slice(-20);
+    try { this.storage?.setItem('dingbo.orders', JSON.stringify(this.list)); } catch { /* 無痕模式可能不給存 */ }
+    cart.clear(); return o;
   }
 }

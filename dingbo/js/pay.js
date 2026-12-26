@@ -1,0 +1,89 @@
+/* 結帳與點單查詢。各家錢包畫面都是自繪的模擬畫面：不連線、不要求任何輸入。
+   接真的金流時，把 wallet() 換成導向各家的結帳網址，回來後再呼叫 orders.place()。 */
+export const PAYS = {
+  line: { name: 'LINE Pay', point: 'LINE POINTS ', off: 12 },
+  jko: { name: '街口支付', point: '街口幣', off: 15 },
+  px: { name: '全支付', point: '全點', off: 20 },
+  counter: { name: '到櫃檯結' },
+};
+const $n = n => n.toLocaleString('en-US');
+const place = t => t ? `${t} 號桌` : '外帶';
+const when = at => { const d = new Date(at), z = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+
+export function createTill({ box, shop, cart, orders, calm, placed }) {
+  let step = '', pay = shop.pays[0], points = false, busy = false, order = null;
+  const lines = list => `<ul class="lines">${list.map(l => `<li><span>${cart.items.get(l.id).name}${l.spicy ? '<em>加辣</em>' : ''}</span><span>${l.qty} 份</span><span>${$n(l.qty * l.price)}</span></li>`).join('')}</ul>`;
+  const now = () => [...cart.lines].map(([id, l]) => ({ id, qty: l.qty, spicy: l.spicy, price: cart.items.get(id).price }));
+  const off = () => points ? PAYS[pay].off : 0;
+  const due = () => cart.total - off();
+  const toggle = () => `<label class="pt"><span>${PAYS[pay].point}折抵<small>有 ${PAYS[pay].off} 點可以用</small></span><input type="checkbox" role="switch"${points ? ' checked' : ''}></label>`;
+
+  const view = {
+    review: () => `<div class="paper"><h2 tabindex="-1">確認點單</h2><p class="at">${place(cart.table)}</p>${lines(now())}
+      <p class="sum"><span>共 ${cart.count} 份</span><b><small>NT$</small>${$n(cart.total)}</b></p>
+      <fieldset><legend>怎麼結帳</legend>${shop.pays.map(k => `<label class="way ${k}"><input type="radio" name="way" value="${k}"${k === pay ? ' checked' : ''}><i aria-hidden="true"></i>${PAYS[k].name}</label>`).join('')}</fieldset>
+      <button type="button" class="send" data-do="next">${pay === 'counter' ? '送出點單' : '去結帳'}</button><button type="button" class="shut" data-do="close">回去改點單</button></div>`,
+
+    line: () => `<header><button type="button" data-do="back" aria-label="返回">‹</button><h2 tabindex="-1">LINE Pay</h2></header>
+      <section class="card shop-row"><b class="face" aria-hidden="true">丁</b><p>丁伯牛肉麵<small>${place(cart.table)}，共 ${cart.count} 份</small></p></section>
+      <section class="card"><p class="kv"><span>點單金額</span><span>NT$ ${$n(cart.total)}</span></p>${toggle()}<p class="kv big"><span>結帳金額</span><b>NT$ ${$n(due())}</b></p></section>
+      <section class="card"><p class="kv"><span>結帳方式</span><span>示範錢包</span></p></section>
+      <div class="go"><button type="button" class="ok" data-do="ok">確認 NT$ ${$n(due())}</button></div>`,
+
+    jko: () => `<header><h2 tabindex="-1">街口支付</h2></header>
+      <div class="mid"><b class="face" aria-hidden="true">丁</b><p>丁伯牛肉麵</p><small>結帳金額</small><p class="amt"><small>TWD</small>${$n(due())}</p></div>
+      <div class="rows"><p class="kv"><span>點單</span><span>${place(cart.table)}，共 ${cart.count} 份</span></p><p class="kv"><span>點單金額</span><span>${$n(cart.total)} 元</span></p><p class="kv"><span>結帳方式</span><span>示範帳戶</span></p>${toggle()}</div>
+      <div class="go"><button type="button" class="ok" data-do="ok">確認結帳</button><button type="button" class="no" data-do="back">取消</button></div>`,
+
+    px: () => `<header><button type="button" data-do="back" aria-label="返回">✕</button><p>全支付</p></header>
+      <div class="sheet"><h2 tabindex="-1">確認結帳資訊</h2><div class="rows"><p class="kv"><span>結帳方式</span><span>示範帳戶</span></p><p class="kv"><span>店家</span><span>丁伯牛肉麵</span></p><p class="kv"><span>點單</span><span>${place(cart.table)}，共 ${cart.count} 份</span></p><p class="kv"><span>點單金額</span><span>NT$ ${$n(cart.total)}</span></p>${toggle()}</div>
+      <p class="kv big"><span>結帳金額</span><b>NT$ ${$n(due())}</b></p><div class="go"><button type="button" class="ok" data-do="ok">確認結帳</button></div></div>`,
+
+    wait: () => `<div class="wait"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><path pathLength="1" d="M24 41L36 53L57 29"/></svg><h2 tabindex="-1" role="status">處理中</h2><p>${PAYS[pay].name}</p></div>`,
+
+    done: () => `<div class="paper"><h2 tabindex="-1">${order.pay === 'counter' ? '點單送出了' : '結帳完成'}</h2><p class="no"><b>${order.no}</b>號</p>
+      <p class="at">${order.table ? `餐點會送到 ${order.table} 號桌。` : '外帶請到櫃檯報號碼。'}${order.pay === 'counter' ? '結帳時跟櫃檯說號碼就好。' : ''}</p>${detail(order)}
+      <button type="button" class="send" data-do="close">回到菜單</button><button type="button" class="shut" data-do="list">看我的點單</button></div>`,
+
+    list: () => `<div class="paper"><h2 tabindex="-1">我的點單</h2>${orders.list.length ? `<div class="past">${[...orders.list].reverse().map((o, i) => `<details${i ? '' : ' open'}><summary><b>${o.no} 號</b><span>${when(o.at)}</span><span>${$n(o.total - o.off)} 元</span></summary><p class="at">${place(o.table)}</p>${detail(o)}</details>`).join('')}</div><p class="hint">點單只存在這台裝置的瀏覽器裡。</p>` : '<p class="at">還沒送過點單。先去點一碗，送出後就會出現在這裡。</p>'}
+      <button type="button" class="send" data-do="close">回到菜單</button></div>`,
+  };
+  const detail = o => `${lines(o.items)}${o.off ? `<p class="kv"><span>${PAYS[o.pay].point}折抵</span><span>−${o.off}</span></p>` : ''}<p class="sum"><span>${PAYS[o.pay].name}</span><b><small>NT$</small>${$n(o.total - o.off)}</b></p>`;
+
+  const skin = () => PAYS[step] ? step : step === 'wait' ? pay : '';
+  function go(s, quiet) {
+    step = s; const k = skin();
+    box.className = `till ${k ? `app ${k}` : ''} ${s === 'wait' ? 'waiting' : ''}`;
+    box.innerHTML = (k ? `<p class="mock">模擬畫面，沒有連到${k === 'line' ? ' ' : ''}${PAYS[k].name}</p>` : '') + view[s]();
+    if (!box.open) box.showModal();
+    if (quiet) return;
+    box.scrollTop = 0; box.querySelector('h2').focus({ preventScroll: true });
+    if (!calm && s !== 'wait') gsap.from(box.querySelector('.sheet,.paper') || box.querySelectorAll('.card,.mid,.rows,.go'), { y: s === 'px' ? 260 : 22, duration: .36, ease: 'power3.out', clearProps: 'transform' });
+    if (!calm && s === 'done') gsap.from(box.querySelector('.no b'), { scale: 1.7, rotation: -7, duration: .4, delay: .1, ease: 'power4.in', clearProps: 'transform' });
+  }
+  const sleep = t => new Promise(r => setTimeout(r, t));
+  async function confirm() {
+    if (busy) return; busy = true;
+    order = orders.place(cart, pay, off()); points = false;
+    if (!order) { busy = false; box.close(); return; }
+    placed(order);
+    if (pay !== 'counter') {
+      go('wait'); await sleep(1100);
+      box.querySelector('.wait').classList.add('good'); box.querySelector('h2').textContent = '結帳完成'; await sleep(1000);
+    }
+    busy = false; go('done');
+  }
+  const back = () => { points = false; go('review'); };
+  box.addEventListener('click', e => {
+    if (e.target === box && !skin() && !busy) return box.close();
+    const d = e.target.closest('[data-do]')?.dataset.do; if (!d || busy) return;
+    if (d === 'close') box.close(); else if (d === 'back') back(); else if (d === 'list') go('list');
+    else if (d === 'ok') confirm(); else if (d === 'next') pay === 'counter' ? confirm() : go(pay);
+  });
+  box.addEventListener('change', e => {
+    if (e.target.name === 'way') { pay = e.target.value; box.querySelector('[data-do=next]').textContent = pay === 'counter' ? '送出點單' : '去結帳'; }
+    else if (e.target.type === 'checkbox') { points = e.target.checked; go(step, true); box.querySelector('[type=checkbox]').focus({ preventScroll: true }); }
+  });
+  box.addEventListener('cancel', e => { if (busy) e.preventDefault(); else if (skin()) { e.preventDefault(); back(); } });
+  return { checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
+}

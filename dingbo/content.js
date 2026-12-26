@@ -4,6 +4,7 @@
 export const SHOP = {
   tables: 8,
   maxEach: 20,
+  pays: ['line', 'jko', 'px', 'counter'],   // 結帳方式與順序，不收的刪掉就好
   menu: [
     { group: '麵和飯', items: [
       { id: 'hongshao', name: '紅燒牛肉麵', price: 160, r: 104, spicy: true, note: '帶筋的牛腱切大塊，和酸菜一起上。湯是醬油底，不加番茄。' },

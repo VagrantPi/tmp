@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { SHOP } from '../content.js'; import { Cart } from '../js/order.js';
+import { SHOP } from '../content.js'; import { Cart, Orders } from '../js/order.js';
 const mem = (o = {}) => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = v; } });
 test('加減份數與總價', () => {
   const c = new Cart(SHOP, mem()); c.add('lurou'); c.add('lurou'); c.add('qingcai');
@@ -23,4 +23,16 @@ test('重新整理後還在，壞資料不會壞掉', () => {
   const s = mem(); const a = new Cart(SHOP, s); a.setTable(3); a.add('qingcai'); const b = new Cart(SHOP, s); assert.equal(b.total, 40); assert.equal(b.table, 3);
   assert.equal(new Cart(SHOP, mem({ 'dingbo.cart': '{壞' })).count, 0);
   assert.equal(new Cart(SHOP, mem({ 'dingbo.cart': '{"lines":{"niudu":{"qty":2},"lurou":{"qty":-3},"qingcai":{"qty":999}}}' })).count, 20);
+});
+test('送單：記下內容、清空、連按只算一筆、號碼連續', () => {
+  const s = mem(), c = new Cart(SHOP, s), o = new Orders(SHOP, s); assert.equal(o.place(c, 'line'), null);
+  c.setTable(5); c.add('hongshao'); c.toggleSpicy('hongshao'); c.add('lurou'); c.add('lurou');
+  const a = o.place(c, 'line', 12); assert.deepEqual([a.no, a.total, a.off, a.table, a.items.length, a.items[0].spicy], [101, 250, 12, 5, 2, true]);
+  assert.equal(c.count, 0); assert.equal(o.place(c, 'line'), null); assert.equal(o.list.length, 1);
+  c.add('pidan'); assert.equal(o.place(c, 'jko').no, 102);
+  const again = new Orders(SHOP, s); assert.deepEqual(again.list, o.list); assert.equal(new Cart(SHOP, s).count, 0); assert.equal(new Cart(SHOP, s).table, 5);
+});
+test('點單紀錄壞掉也不會壞，只留最近 20 筆', () => {
+  for (const bad of ['{壞', '{}', 'null', '[null,{"no":1}]', '[{"no":1,"at":1,"table":0,"total":5,"off":0,"pay":"line","items":[{"id":"x","qty":1,"price":1}]}]']) assert.equal(new Orders(SHOP, mem({ 'dingbo.orders': bad })).list.length, 0);
+  const s = mem(), c = new Cart(SHOP, s), o = new Orders(SHOP, s); for (let i = 0; i < 25; i++) { c.add('pidan'); o.place(c, 'px'); } assert.equal(o.list.length, 20); assert.equal(o.list.at(-1).no, 125);
 });

@@ -10,10 +10,11 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2">
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/gsap.min.js"></script>
-<link rel="modulepreload" href="content.js"><link rel="modulepreload" href="js/order.js"><link rel="modulepreload" href="js/table.js">
+<link rel="modulepreload" href="content.js"><link rel="modulepreload" href="js/order.js"><link rel="modulepreload" href="js/table.js"><link rel="modulepreload" href="js/pay.js">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
+<div class="bar" inert><b>丁伯牛肉麵</b><span class="last" aria-hidden="true"></span><button type="button" class="mine">我的點單</button></div>
 <main class="shop">
   <div class="desk">
     <p class="hours">牛肉麵、滷肉飯和小菜。<br>早上十一點到晚上八點，週三休息。</p>
@@ -30,6 +31,7 @@
     <header>
       <h2 id="how">點一下，畫一筆。</h2>
       <label>坐哪裡 <select id="where"></select></label>
+      <button type="button" class="mine">我的點單</button>
     </header>
     <div class="menu"></div>
     <footer>
@@ -45,8 +47,9 @@
   <div class="words"><h2 id="dish"></h2><p class="cost"></p><p class="about"></p>
   <button type="button" class="send take">加一份</button><button type="button" class="shut">關閉</button></div>
 </dialog>
+<dialog class="till" aria-label="結帳與點單"></dialog>
 <footer class="foot">
-  <p>丁伯牛肉麵是虛構的示範店家，菜色與價格都不是真的，照片也不是這家店的餐點。不會真的送單，也不收集資料。送單、叫號和店家端還在製作。</p>
+  <p>丁伯牛肉麵是虛構的示範店家，菜色與價格都不是真的，照片也不是這家店的餐點。結帳是模擬畫面，沒有連到 LINE Pay、街口支付或全支付，不會有任何交易，也不收集資料。叫號和店家端還在製作。</p>
   <a href="../">看其他示範網站</a>
   <details class="credits"><summary>照片來源</summary><p>照片經過裁切、去背和調色。</p><ul></ul></details>
 </footer>

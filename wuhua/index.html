@@ -36,10 +36,14 @@
       <button type="button" class="send" disabled>送出點單</button>
       <p class="note" role="alert"></p>
     </footer>
-    <svg class="pencil" viewBox="0 0 150 150" aria-hidden="true"><path fill="#fff" d="M0 0L9 26L26 9Z"/><path fill="#E4322B" d="M0 0L4 11L11 4Z"/><path fill="#E4322B" d="M9 26L26 9L126 109L109 126Z"/><path fill="#1D3FBB" d="M109 126L126 109L140 123A12 12 0 0 1 123 140Z"/></svg>
   </section>
   <p class="say sr" role="status"></p>
 </main>
+<dialog class="look" aria-labelledby="dish">
+  <div class="plate"></div>
+  <div class="words"><h2 id="dish"></h2><p class="cost"></p><p class="about"></p>
+  <button type="button" class="send take">加一份</button><button type="button" class="shut">關閉</button></div>
+</dialog>
 <footer class="foot">
   <p>五畫是虛構的示範店家，菜色與價格都不是真的，不會真的送單，也不收集資料。送單、叫號和店家端還在製作。</p>
   <a href="../">看其他示範網站</a>

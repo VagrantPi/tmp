@@ -1,4 +1,4 @@
-import { SHOP } from '../content.js'; import { Cart, Orders } from './order.js'; import { Table } from './table.js'; import { createTill } from './pay.js';
+import { SHOP } from '../content.js?v=e0d3ce40'; import { Cart, Orders } from './order.js?v=e0d3ce40'; import { Table } from './table.js?v=e0d3ce40'; import { createTill } from './pay.js?v=e0d3ce40';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
 const cart = new Cart(SHOP, store), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm);

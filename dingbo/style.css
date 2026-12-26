@@ -1,5 +1,5 @@
-@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2) format("woff2");font-display:swap}
-@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2?v=e0d3ce40) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2?v=e0d3ce40) format("woff2");font-display:swap}
 :root{--slip:#FFD93B;--ink:#1D3FBB;--red:#E4322B}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}

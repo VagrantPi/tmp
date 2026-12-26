@@ -1,4 +1,4 @@
-import { SHOP } from '../content.js'; import { Cart } from './order.js'; import { Table } from './table.js'; import { picture } from './dishes.js';
+import { SHOP } from '../content.js'; import { Cart } from './order.js'; import { Table } from './table.js';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
 const cart = new Cart(SHOP, store), table = new Table($('.dishes'), calm);
@@ -6,15 +6,17 @@ const q = new URLSearchParams(location.search).get('table'); if (q !== null) car
 
 /* 正字五筆，每筆都有一點手寫的歪 */
 const ZHENG = ['M5 7.5C14 6 25 7 35 5.5', 'M20.5 7C19.5 15 20.5 24 20 34', 'M21 19.5C26 19 30 19.5 33 18', 'M9.5 17C10 23 9 29 10 34', 'M2.5 35.5C13 34 27 35 38 33.5'];
-const row = i => `<li class="row${i.soldOut ? ' out' : ''}" data-id="${i.id}">
-  <button type="button" class="add"${i.soldOut ? ' disabled' : ''} aria-label="${i.name}${i.size || ''}，${i.price} 元${i.soldOut ? '，今天賣完了' : '，加一份'}"></button>
-  <button type="button" class="pic" aria-label="看${i.name}${i.size || ''}的圖和說明">${picture(i, 1)}</button>
-  <span class="name">${i.name}${i.size ? `<small>${i.size}</small>` : ''}<span class="price">${i.price} 元</span></span>
-  ${i.spicy ? '<button type="button" class="hot" aria-pressed="false" aria-label="' + i.name + i.size + '加辣" disabled>辣<svg viewBox="0 0 44 44" aria-hidden="true"><path pathLength="1" d="M31 7C18 1 4 11 5 24C6 38 24 43 34 34C44 25 39 9 25 6"/></svg></button>' : ''}
-  <span class="tally">${i.soldOut ? '賣完了' : ''}</span>
-  ${i.soldOut ? '' : `<button type="button" class="less" aria-label="${i.name}${i.size || ''}，擦掉一份" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19"/></svg></button>`}
+const photo = (i, big) => `photos/${i.id}${big ? '-l' : ''}.webp`;
+const row = (i, n) => `<li class="row${i.soldOut ? ' out' : ''}" data-id="${i.id}">
+  <button type="button" class="add"${i.soldOut ? ' disabled' : ''} aria-label="${i.name}，${i.price} 元${i.soldOut ? '，今天賣完了' : '，加一份'}"></button>
+  <img class="photo" src="${photo(i)}" alt="" width="420" height="420" decoding="async"${n > 2 ? ' loading="lazy"' : ''}>
+  <button type="button" class="zoom" aria-label="看${i.name}的大圖和說明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13ZM15.5 15.5L21 21"/></svg></button>
+  ${i.spicy ? '<button type="button" class="hot" aria-pressed="false" aria-label="' + i.name + '加辣" disabled>辣<svg viewBox="0 0 44 44" aria-hidden="true"><path pathLength="1" d="M31 7C18 1 4 11 5 24C6 38 24 43 34 34C44 25 39 9 25 6"/></svg></button>' : ''}
+  <span class="name">${i.name}</span><span class="price">${i.price} 元</span>
+  <span class="tally">${i.soldOut ? '今天賣完了' : ''}</span>
+  ${i.soldOut ? '' : `<button type="button" class="less" aria-label="${i.name}，擦掉一份" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19"/></svg></button>`}
 </li>`;
-$('.menu').innerHTML = SHOP.menu.map(g => `<section><h3>${g.group}</h3><ul>${g.items.map(row).join('')}</ul></section>`).join('');
+let nth = 0; $('.menu').innerHTML = SHOP.menu.map(g => `<section><h3>${g.group}</h3><ul>${g.items.map(i => row(i, nth++)).join('')}</ul></section>`).join('');
 $('#where').innerHTML = '<option value="0">外帶</option>' + Array.from({ length: SHOP.tables }, (_, i) => `<option value="${i + 1}">${i + 1} 號桌</option>`).join('');
 $('#where').value = cart.table; $('#where').onchange = e => cart.setTable(e.target.value);
 
@@ -37,32 +39,33 @@ function sync(li) {
 function sum(say) {
   $('.total b').textContent = cart.total; $('.total span').textContent = cart.count ? `${cart.count} 份` : '還沒點'; $('.send').disabled = !cart.count; if (say) $('.say').textContent = say;
 }
-const label = i => i.name + (i.size || '');
 $('.menu').addEventListener('click', e => {
   const b = e.target.closest('button'), li = b?.closest('.row'); if (!li) return; const id = li.dataset.id, i = cart.items.get(id); $('.note').textContent = '';
-  if (b.className === 'pic') return look(i);
+  if (b.className === 'zoom') return look(i);
   if (b.className === 'add') {
-    if (!cart.add(id)) { $('.note').textContent = `${label(i)}一次最多 ${SHOP.maxEach} 份，再多請直接跟櫃檯說。`; return; }
-    write(sync(li)); table.add(i, cart.spicy(id));
+    if (!cart.add(id)) { $('.note').textContent = `${i.name}一次最多 ${SHOP.maxEach} 份，再多請直接跟櫃檯說。`; return; }
+    write(sync(li)); table.add(i);
   } else if (b.className === 'less') { writing?.progress(1); cart.remove(id); sync(li); table.remove(id); if (!cart.qty(id)) li.querySelector('.add').focus({ preventScroll: true }); }
-  else { cart.toggleSpicy(id); sync(li); table.spice(id, cart.spicy(id)); }
-  sum(`${label(i)} ${cart.qty(id)} 份${cart.spicy(id) ? '，加辣' : ''}。共 ${cart.total} 元`);
+  else { cart.toggleSpicy(id); sync(li); }
+  sum(`${i.name} ${cart.qty(id)} 份${cart.spicy(id) ? '，加辣' : ''}。共 ${cart.total} 元`);
 });
 $('.send').onclick = () => { $('.note').textContent = '送單和叫號還在製作，先畫到這裡。'; };
 
-document.querySelectorAll('.row:not(.out)').forEach(li => { sync(li); const id = li.dataset.id; for (let k = 0; k < cart.qty(id); k++) table.add(cart.items.get(id), cart.spicy(id), true); });
+document.querySelectorAll('.row:not(.out)').forEach(li => { sync(li); const id = li.dataset.id; for (let k = 0; k < cart.qty(id); k++) table.add(cart.items.get(id), true); });
 sum();
 addEventListener('resize', () => { table.resize(); });
 
 /* 看大圖 */
 const box = $('.look'); let seen = null;
 function look(i) {
-  seen = i; box.querySelector('.plate').innerHTML = picture(i, 1); box.querySelector('h2').textContent = label(i); box.querySelector('.about').textContent = i.note; box.querySelector('.cost').textContent = `${i.price} 元`;
+  seen = i; box.querySelector('.plate').innerHTML = `<img src="${photo(i, true)}" alt="${i.name}" width="900" height="900" style="background:url(${photo(i)}) center/contain no-repeat">`; box.querySelector('h2').textContent = i.name; box.querySelector('.about').textContent = i.note; box.querySelector('.cost').textContent = `${i.price} 元`;
   const b = box.querySelector('.take'); b.disabled = !!i.soldOut; b.textContent = i.soldOut ? '今天賣完了' : '加一份'; box.showModal();
-  if (!calm) gsap.fromTo(box.querySelector('.plate').firstChild, { rotation: -50, scale: .8 }, { rotation: 0, scale: 1, duration: .5, ease: 'power3.out' });
+  if (!calm) gsap.fromTo(box.querySelector('.plate').firstChild, { rotation: -14, scale: .86 }, { rotation: 0, scale: 1, duration: .5, ease: 'power3.out' });
 }
 box.addEventListener('click', e => { if (e.target === box || e.target.closest('.shut')) box.close(); });
 box.querySelector('.take').onclick = () => { box.close(); document.querySelector(`[data-id="${seen.id}"] .add`).click(); };
+
+$('.credits ul').innerHTML = SHOP.credits.map(([n, by, lic, url]) => `<li>${n}：<a href="${url}" target="_blank" rel="noopener">${by}</a>，${lic === 'CC BY 2.0' ? '<a href="https://creativecommons.org/licenses/by/2.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 2.0</a>' : lic}</li>`).join('');
 
 /* 店名一筆一筆寫出來 */
 if (!calm) {
@@ -70,4 +73,4 @@ if (!calm) {
   P.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L + 1, strokeDashoffset: L + 1 }); tl.to(p, { strokeDashoffset: 0, duration: .1 + L / 900, ease: 'power2.inOut' }, '>-.03'); });
 }
 document.documentElement.classList.add('ready');
-window.__wh = { cart, table };
+window.__db = { cart, table };

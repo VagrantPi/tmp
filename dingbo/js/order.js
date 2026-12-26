@@ -5,7 +5,7 @@ export class Cart {
     this.max = shop.maxEach; this.tables = shop.tables; this.storage = storage;
     this.lines = new Map(); this.table = 0;            // table 0＝外帶
     try {
-      const s = JSON.parse(storage?.getItem('wuhua.cart') || '{}');
+      const s = JSON.parse(storage?.getItem('dingbo.cart') || '{}');
       for (const [id, l] of Object.entries(s.lines || {})) {
         const n = Math.min(this.max, Math.floor(Number(l.qty)));
         if (this.can(id) && n > 0) this.lines.set(id, { qty: n, spicy: !!l.spicy });
@@ -37,6 +37,6 @@ export class Cart {
   get count() { let n = 0; for (const l of this.lines.values()) n += l.qty; return n; }
   get total() { let n = 0; for (const [id, l] of this.lines) n += l.qty * this.items.get(id).price; return n; }
   save() {
-    try { this.storage?.setItem('wuhua.cart', JSON.stringify({ table: this.table, lines: Object.fromEntries(this.lines) })); } catch { /* 無痕模式可能不給存 */ }
+    try { this.storage?.setItem('dingbo.cart', JSON.stringify({ table: this.table, lines: Object.fromEntries(this.lines) })); } catch { /* 無痕模式可能不給存 */ }
   }
 }

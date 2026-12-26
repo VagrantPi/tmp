@@ -7,14 +7,14 @@
 <meta name="description" content="丁伯牛肉麵，點一下畫一筆，菜就上桌。（虛構示範網站）">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1D3FBB">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2?v=e0d3ce40">
-<link rel="stylesheet" href="style.css?v=e0d3ce40">
-<script defer src="vendor/gsap.min.js?v=e0d3ce40"></script>
-<link rel="modulepreload" href="content.js?v=e0d3ce40"><link rel="modulepreload" href="js/order.js?v=e0d3ce40"><link rel="modulepreload" href="js/table.js?v=e0d3ce40"><link rel="modulepreload" href="js/pay.js?v=e0d3ce40">
-<script type="module" src="js/main.js?v=e0d3ce40"></script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2?v=3334f8f0">
+<link rel="stylesheet" href="style.css?v=3334f8f0">
+<script defer src="vendor/gsap.min.js?v=3334f8f0"></script>
+<link rel="modulepreload" href="content.js?v=3334f8f0"><link rel="modulepreload" href="js/order.js?v=3334f8f0"><link rel="modulepreload" href="js/table.js?v=3334f8f0"><link rel="modulepreload" href="js/pay.js?v=3334f8f0"><link rel="modulepreload" href="js/rail.js?v=3334f8f0">
+<script type="module" src="js/main.js?v=3334f8f0"></script>
 </head>
 <body>
-<div class="bar" inert><b>丁伯牛肉麵</b><span class="last" aria-hidden="true"></span><button type="button" class="mine">我的點單</button></div>
+<div class="bar" inert><b>丁伯</b><button type="button" class="edge" aria-expanded="false" disabled><span class="plates" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9L12 16L19 9"/></svg></button><button type="button" class="mine">我的點單</button></div>
 <main class="shop">
   <div class="desk">
     <p class="hours">牛肉麵、滷肉飯和小菜。<br>早上十一點到晚上八點，週三休息。</p>
@@ -25,6 +25,7 @@
     </h1>
     <svg class="sticks" viewBox="0 0 560 60" aria-hidden="true"><path fill="#FFD93B" d="M0 6L560 0V14L0 12ZM4 44L560 34V48L4 50Z"/><path fill="#E4322B" d="M420 1.5L560 0V14L420 13.6ZM420 36.5L560 34V48L420 48.5Z"/></svg>
     <div class="dishes" aria-hidden="true"></div>
+    <button type="button" class="fold">收起桌子</button>
   </div>
 
   <section class="slip" aria-labelledby="how">
@@ -49,7 +50,7 @@
 </dialog>
 <dialog class="till" aria-label="結帳與點單"></dialog>
 <footer class="foot">
-  <p>丁伯牛肉麵是虛構的示範店家，菜色與價格都不是真的，照片也不是這家店的餐點。結帳是模擬畫面，沒有連到 LINE Pay、街口支付或全支付，不會有任何交易，也不收集資料。叫號和店家端還在製作。</p>
+  <p>丁伯牛肉麵是虛構的示範店家，菜色與價格都不是真的，照片也不是這家店的餐點。<span class="crayon">結帳是模擬畫面，沒有連到 LINE Pay、街口支付或全支付，不會有任何交易，也不收集資料</span>。</p>
   <a href="../">看其他示範網站</a>
   <details class="credits"><summary>照片來源</summary><p>照片經過裁切、去背和調色。</p><ul></ul></details>
 </footer>

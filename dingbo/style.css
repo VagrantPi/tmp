@@ -1,5 +1,5 @@
-@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2?v=e0d3ce40) format("woff2");font-display:swap}
-@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2?v=e0d3ce40) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2?v=3334f8f0) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2?v=3334f8f0) format("woff2");font-display:swap}
 :root{--slip:#FFD93B;--ink:#1D3FBB;--red:#E4322B}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -76,11 +76,14 @@ h3{font-weight:900;font-size:20px;line-height:1.3;background:var(--ink);color:va
 .foot{background:#fff;padding:26px clamp(20px,3vw,44px) 34px;display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}
 .foot a{color:inherit;font-weight:900;min-height:44px}
 .foot p{max-width:46em}
+/* 蠟筆底線：每一行各自一筆，邊緣有顆粒 */
+.crayon{padding-bottom:.38em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='-.5' width='1' height='2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .22' numOctaves='3' seed='8' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='3.5' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 4.4'/%3E%3CfeComposite in='d' operator='in'/%3E%3C/filter%3E%3Cg fill='none' stroke='%23E4322B' stroke-linecap='round' filter='url(%23c)'%3E%3Cpath d='M4 7C80 3.5 170 8 260 5.5S360 7 396 4.5' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E") 0 100%/100% .55em no-repeat}
+.foot p{line-height:2.05}
 .credits{width:100%}.credits summary{font-weight:900;min-height:44px;display:list-item;align-content:center;cursor:pointer}.credits ul{columns:2;column-gap:32px;margin-top:8px}.credits li{break-inside:avoid}.credits li a{font-weight:500;min-height:0}
 
 /* 我的點單、手機頂端細條 */
 .mine{font-weight:900;font-size:16px;min-height:44px;padding:0 4px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.bar{display:none}
+.bar,.fold{display:none}
 
 /* 結帳 */
 .till{margin:auto;width:min(calc(100vw - 32px),440px);height:min(calc(100dvh - 32px),760px);max-height:none;max-width:none;border:0;overflow:auto;background:var(--slip);color:var(--ink)}
@@ -175,13 +178,19 @@ h3{font-weight:900;font-size:20px;line-height:1.3;background:var(--ink);color:va
   .photo{width:calc(100% - 10px)}
   .price{padding-right:10px;font-size:17px}
   .slip footer{z-index:3}
-  html{scroll-padding:68px 0 100px}
-  .bar{position:fixed;z-index:4;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;background:var(--ink);color:#fff;transform:translateY(-110%);visibility:hidden;transition:transform .22s,visibility 0s .22s}
+  html{scroll-padding:76px 0 100px}
+  .bar{position:fixed;z-index:4;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;background:var(--ink);color:#fff;transform:translateY(-110%);visibility:hidden;transition:transform .22s,visibility 0s .22s}
   .bar.show{transform:none;visibility:visible;transition:transform .22s}
-  .bar b{font-weight:900;font-size:20px;white-space:nowrap}
+  .bar b{font-weight:900;font-size:24px;line-height:1;white-space:nowrap}
   .bar :focus-visible{outline-color:#fff}
-  .last{flex:1;min-width:0;display:flex;justify-content:flex-end;overflow:hidden;height:44px}
-  .last img{width:44px;height:44px;flex:none}.last img+img{margin-left:-14px}
+  .edge{flex:1;min-width:0;height:64px;display:flex;align-items:center;gap:4px}
+  .edge svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--slip);stroke-width:3.5}.edge:disabled svg{visibility:hidden}
+  .plates{position:relative;flex:1;height:64px;overflow:hidden}
+  .plates img{position:absolute;left:0;top:6px;width:52px;height:52px;will-change:transform}
+  .peek .desk{position:fixed;z-index:5;top:0;left:0;right:0}
+  .peek .slip{margin-top:var(--dh)}
+  .peek .fold{display:block;position:absolute;z-index:1;right:12px;top:8px;min-height:44px;padding:0 6px;font-weight:900;font-size:16px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+  .fold:focus-visible{outline-color:#fff}
   .slip header{flex-wrap:wrap;gap:0 12px}
   .slip header h2{width:100%}
 }

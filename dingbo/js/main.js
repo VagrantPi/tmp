@@ -1,7 +1,7 @@
-import { SHOP } from '../content.js?v=e0d3ce40'; import { Cart, Orders } from './order.js?v=e0d3ce40'; import { Table } from './table.js?v=e0d3ce40'; import { createTill } from './pay.js?v=e0d3ce40';
+import { SHOP } from '../content.js?v=3334f8f0'; import { Cart, Orders } from './order.js?v=3334f8f0'; import { Table } from './table.js?v=3334f8f0'; import { createTill } from './pay.js?v=3334f8f0'; import { Rail } from './rail.js?v=3334f8f0';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
-const cart = new Cart(SHOP, store), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm);
+const cart = new Cart(SHOP, store), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm), rail = new Rail($('.plates'), calm);
 const q = new URLSearchParams(location.search).get('table'); if (q !== null) cart.setTable(q);
 
 /* 正字五筆，每筆都有一點手寫的歪 */
@@ -37,6 +37,7 @@ function sync(li) {
   li.querySelector('.less').disabled = !n; const h = li.querySelector('.hot'); if (h) { h.disabled = !n; h.setAttribute('aria-pressed', cart.spicy(id)); } return last;
 }
 function sum(say) {
+  $('.edge').disabled = !cart.count; $('.edge').setAttribute('aria-label', cart.count ? `看整張桌子，共 ${cart.count} 份` : '桌上還沒有菜');
   $('.total b').textContent = cart.total; $('.total span').textContent = cart.count ? `${cart.count} 份` : '還沒點'; $('.slip .send').disabled = !cart.count; if (say) $('.say').textContent = say;
 }
 $('.menu').addEventListener('click', e => {
@@ -44,32 +45,42 @@ $('.menu').addEventListener('click', e => {
   if (b.className === 'zoom') return look(i);
   if (b.className === 'add') {
     if (!cart.add(id)) { $('.note').textContent = `${i.name}一次最多 ${SHOP.maxEach} 份，再多請直接跟櫃檯說。`; return; }
-    write(sync(li)); table.add(i); latest(i);
-  } else if (b.className === 'less') { writing?.progress(1); cart.remove(id); sync(li); table.remove(id); if (!cart.qty(id)) li.querySelector('.add').focus({ preventScroll: true }); }
+    write(sync(li)); table.add(i); rail.add(i);
+  } else if (b.className === 'less') { writing?.progress(1); cart.remove(id); sync(li); table.remove(id); rail.remove(id); if (!cart.qty(id)) li.querySelector('.add').focus({ preventScroll: true }); }
   else { cart.toggleSpicy(id); sync(li); }
   sum(`${i.name} ${cart.qty(id)} 份${cart.spicy(id) ? '，加辣' : ''}。共 ${cart.total} 元`);
 });
 
 /* 結帳與查詢 */
 const till = createTill({ box: $('.till'), shop: SHOP, cart, orders, calm, placed(o) {
-  writing?.progress(1); for (const l of o.items) { for (let k = 0; k < l.qty; k++) table.remove(l.id); sync(document.querySelector(`[data-id="${l.id}"]`)); }
-  $('.last').replaceChildren(); sum(`點單送出，${o.no} 號`);
+  writing?.progress(1); for (const l of o.items) { for (let k = 0; k < l.qty; k++) { table.remove(l.id); rail.remove(l.id); } sync(document.querySelector(`[data-id="${l.id}"]`)); }
+  sum(`點單送出，${o.no} 號`);
 } });
 $('.slip .send').onclick = () => till.checkout();
 $('.till').addEventListener('close', () => { if (!cart.count) $(bar.classList.contains('show') ? '.bar .mine' : '.slip .mine').focus({ preventScroll: true }); });
 document.querySelectorAll('.mine').forEach(b => { b.onclick = () => till.history(); });
 
-/* 手機往下捲：大店名捲走，換成一條細的，最近點的菜會跳進來 */
-const bar = $('.bar');
-new IntersectionObserver(([e]) => { const on = !e.isIntersecting; bar.classList.toggle('show', on); bar.inert = !on; }, { rootMargin: '-56px 0px 0px' }).observe($('.desk'));
-function latest(i) {
-  const box = $('.last'); box.insertAdjacentHTML('beforeend', `<img src="${photo(i)}" alt="" width="44" height="44">`); while (box.children.length > 3) box.firstChild.remove();
-  if (!calm) gsap.from(box.lastChild, { y: 34, rotation: -40, duration: .35, ease: 'back.out(1.8)' });
+/* 手機往下捲：桌子收成頂端一條桌邊，每一盤都在；點一下把整張桌子拉下來看 */
+const bar = $('.bar'), desk = $('.desk'), shop = $('.shop'), edge = $('.edge'); let peeking = false, from = 0;
+new IntersectionObserver(([e]) => { if (peeking) return; const on = !e.isIntersecting; bar.classList.toggle('show', on); bar.inert = !on; }, { rootMargin: '-64px 0px 0px' }).observe(desk);
+function peek(on, focus) {
+  if (on === peeking) return; peeking = on; edge.setAttribute('aria-expanded', on); gsap.killTweensOf(desk);
+  if (on) {
+    from = scrollY; shop.style.setProperty('--dh', desk.offsetHeight + 'px'); shop.classList.add('peek'); $('.fold').focus({ preventScroll: true });
+    if (!calm) gsap.fromTo(desk, { yPercent: -104 }, { yPercent: 0, duration: .42, ease: 'power3.out' });
+  } else {
+    const end = () => { shop.classList.remove('peek'); gsap.set(desk, { clearProps: 'transform' }); }; if (focus) edge.focus({ preventScroll: true });
+    if (calm) end(); else gsap.to(desk, { yPercent: -104, duration: .26, ease: 'power2.in', onComplete: end });
+  }
 }
+edge.onclick = () => peek(true);
+desk.addEventListener('click', () => peek(false, true));
+addEventListener('keydown', e => { if (e.key === 'Escape') peek(false, true); });
+addEventListener('scroll', () => { if (peeking && Math.abs(scrollY - from) > 24) peek(false, true); }, { passive: true });
 
-document.querySelectorAll('.row:not(.out)').forEach(li => { sync(li); const id = li.dataset.id; for (let k = 0; k < cart.qty(id); k++) table.add(cart.items.get(id), true); });
+document.querySelectorAll('.row:not(.out)').forEach(li => { sync(li); const id = li.dataset.id; for (let k = 0; k < cart.qty(id); k++) { table.add(cart.items.get(id), true); rail.add(cart.items.get(id), true); } });
 sum();
-addEventListener('resize', () => { table.resize(); });
+addEventListener('resize', () => { peek(false); table.resize(); rail.lay(true); });
 
 /* 看大圖 */
 const box = $('.look'); let seen = null;

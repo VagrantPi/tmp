@@ -11,9 +11,9 @@ const $n = n => n.toLocaleString('en-US');
 const place = t => t ? `${t} 號桌` : '外帶';
 const when = at => { const d = new Date(at), z = n => String(n).padStart(2, '0'); return `${d.toDateString() === new Date().toDateString() ? '' : `${d.getMonth() + 1}/${d.getDate()} `}${z(d.getHours())}:${z(d.getMinutes())}`; };
 
-export function createTill({ box, shop, cart, orders, calm, placed, check }) {
-  let step = '', pay = shop.pays[0], points = false, busy = false, order = null, hail = null;
-  const mine = () => orders.list.filter(o => !o.demo && o.from === 'qr');
+export function createTill({ box, shop, cart, orders, calm, placed, check, guest }) {
+  let step = '', pay = shop.pays[0], points = false, busy = false, order = null, hail = null, swap = null;
+  const mine = () => orders.list.filter(o => !o.demo && o.from === 'qr' && guest.mine(o));
   const lines = list => `<ul class="lines">${list.map(l => `<li><span>${cart.items.get(l.id).name}${l.spicy ? '<em>加辣</em>' : ''}</span><span>${l.qty} 份</span><span>${$n(l.qty * l.price)}</span></li>`).join('')}</ul>`;
   const now = () => [...cart.lines].map(([id, l]) => ({ id, qty: l.qty, spicy: l.spicy, price: cart.items.get(id).price }));
   const off = () => points ? PAYS[pay].off : 0;
@@ -40,6 +40,9 @@ export function createTill({ box, shop, cart, orders, calm, placed, check }) {
     px: () => `<header><button type="button" data-do="back" aria-label="返回">✕</button><p>全支付</p></header>
       <div class="sheet"><h2 tabindex="-1">確認結帳資訊</h2><div class="rows"><p class="kv"><span>結帳方式</span><span>示範帳戶</span></p><p class="kv"><span>店家</span><span>丁伯牛肉麵</span></p><p class="kv"><span>點單</span><span>${place(cart.table)}，共 ${cart.count} 份</span></p><p class="kv"><span>點單金額</span><span>NT$ ${$n(cart.total)}</span></p>${toggle()}</div>
       <p class="kv big"><span>結帳金額</span><b>NT$ ${$n(due())}</b></p><div class="go"><button type="button" class="ok" data-do="ok">確認結帳</button></div></div>`,
+
+    swap: () => `<div class="paper"><h2 tabindex="-1">你換到 ${swap.to} 號桌了嗎？</h2><p class="at">你在 ${swap.from} 號桌還有單子（${swap.nos.join('、')} 號）。</p>
+      <button type="button" class="send" data-do="swap">對，單子一起移過去</button><button type="button" class="send alt" data-do="fresh">不是，我是新的客人</button><button type="button" class="shut" data-do="close">我還在 ${swap.from} 號桌</button></div>`,
 
     wait: () => `<div class="wait"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><path pathLength="1" d="M24 41L36 53L57 29"/></svg><h2 tabindex="-1" role="status">處理中</h2><p>${PAYS[pay].name}</p></div>`,
 
@@ -69,7 +72,7 @@ export function createTill({ box, shop, cart, orders, calm, placed, check }) {
   const sleep = t => new Promise(r => setTimeout(r, t));
   async function confirm() {
     if (busy || !check()) return; busy = true;      // check：送出前再看一次有沒有賣完或暫停接單
-    order = orders.place(cart, pay, { off: off() }); points = false;
+    order = orders.place(cart, pay, { off: off(), ...guest.now() }); points = false;
     if (!order) { busy = false; box.close(); return; }
     placed(order);
     if (pay !== 'counter') {
@@ -82,7 +85,7 @@ export function createTill({ box, shop, cart, orders, calm, placed, check }) {
   box.addEventListener('click', e => {
     if (e.target === box && !skin() && !busy) return box.close();
     const d = e.target.closest('[data-do]')?.dataset.do; if (!d || busy) return;
-    if (d === 'close') box.close(); else if (d === 'back') back(); else if (d === 'list') go('list');
+    if (d === 'swap' || d === 'fresh') { box.close(); swap.done(d === 'swap'); } else if (d === 'close') box.close(); else if (d === 'back') back(); else if (d === 'list') go('list');
     else if (d === 'ok') confirm(); else if (d === 'next') pay === 'counter' ? confirm() : go(pay);
   });
   box.addEventListener('change', e => {
@@ -101,5 +104,5 @@ export function createTill({ box, shop, cart, orders, calm, placed, check }) {
     if (!box.open || busy || !(step === 'review' || PAYS[step])) return; points = false;
     if (!cart.count) return box.close(); go('review'); box.querySelector('.gone').textContent = text;
   }
-  return { refresh, hailing, changed, checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
+  return { refresh, hailing, changed, swap(s) { swap = s; go('swap'); }, checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
 }

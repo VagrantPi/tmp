@@ -1,5 +1,5 @@
 /* 報表的計算，不碰畫面。營業額＝當天收到的錢（點單金額扣掉折抵），作廢的不算。 */
-import { net, sameDay } from './order.js?v=40d9a4cf';
+import { net, sameDay } from './order.js?v=228dcb29';
 export function summary(orders, day) {
   const paid = orders.filter(o => o.state !== 'void' && o.paid && sameDay(o.paid.at, day)), owe = orders.filter(o => o.state !== 'void' && !o.paid && sameDay(o.at, day)), voids = orders.filter(o => o.state === 'void' && sameDay(o.void?.at ?? o.at, day));
   const sum = (L, f) => L.reduce((n, o) => n + f(o), 0), hours = Array(24).fill(0), dish = new Map(), ways = {}, from = { qr: { n: 0, sum: 0 }, counter: { n: 0, sum: 0 } };

@@ -1,5 +1,5 @@
 /* 收款與作廢的小視窗，桌況、點餐、廚房共用 */
-import { bills } from './report.js?v=40d9a4cf'; import { net, HOWS } from './order.js?v=40d9a4cf';
+import { bills } from './report.js?v=228dcb29'; import { net, HOWS } from './order.js?v=228dcb29';
 export function createAsk(box, ctx) {
   let from = null; const open = html => { from = document.activeElement; box.innerHTML = html; if (!box.open) box.showModal(); box.querySelector('h2').focus(); };
   box.addEventListener('click', e => { if (e.target === box || e.target.closest('.no')) box.close(); });
@@ -19,6 +19,17 @@ export function createAsk(box, ctx) {
   }
   return {
     take, collect(list, title) { take(title, list.reduce((n, o) => n + net(o), 0), how => ctx.orders.settle(list.map(o => o.key), how) !== null); },
+    /* 移動：先選桌子，那桌有人再選要自己一組還是併進去。done(桌, 組或 null) 回傳 false 代表沒移成 */
+    move(list, title, done) {
+      const cur = list[0].table, inside = o => list.some(x => x.key === o.key), groups = t => ctx.orders.parties(t).filter(p => p.orders.some(o => !inside(o))), split = ctx.orders.parties(cur).some(p => p.orders.some(inside) && p.orders.some(o => !inside(o)));
+      let t = null, to = null; box.oninput = null; const can = n => n !== cur || (cur && (groups(cur).length > 0 || split)), label = p => `${p.mark} 組，${p.orders.map(o => o.no).join('、')} 號`;
+      open(`<h2 id="ask-h" tabindex="-1">${title}要移到哪裡？</h2><div class="spots">${[...Array.from({ length: ctx.shop.tables }, (_, i) => i + 1), 0].map(n => `<button type="button" data-spot="${n}"${can(n) ? '' : ' disabled'}><b>${n || '外帶'}</b><span>${n === cur ? '現在這裡' : !n ? '' : groups(n).length ? `${groups(n).length} 組` : '空桌'}</span></button>`).join('')}</div><div class="join"></div><button type="button" class="yes" disabled>移過去</button><button type="button" class="no">不移了</button>`);
+      const show = () => {
+        box.querySelectorAll('[data-spot]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.spot === t)); const G = t ? groups(t) : [], own = t !== cur || split;
+        box.querySelector('.join').innerHTML = t !== null && G.length ? `<p>${ctx.seat(t)}有人，要怎麼坐？</p><div class="pick">${own ? `<button type="button" data-join="" aria-pressed="${to === ''}">自己一組</button>` : ''}${G.map(p => `<button type="button" data-join="${p.party}" aria-pressed="${to === p.party}">併進 ${label(p)}</button>`).join('')}</div>` : ''; box.querySelector('.yes').disabled = t === null || to === null;
+      };
+      box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.spot) { t = +b.dataset.spot; to = t !== cur || split ? '' : null; show(); } else if (b.dataset.join !== undefined) { to = b.dataset.join; show(); box.querySelector(`[data-join="${to}"]`)?.focus(); } else if (b.matches('.yes')) { if (done(t, to || null) === false) { box.querySelector('.join').innerHTML = '<p role="alert"><b>剛剛有變動，請關掉再看一次。</b></p>'; return; } box.close(); } };
+    },
     drop(o, after) {
       box.oninput = null; open(`<h2 id="ask-h" tabindex="-1">作廢 ${o.no} 號</h2><p>${ctx.where(o)}，${ctx.money(net(o))} 元。${o.paid ? `<b>已經收過了，要退 ${ctx.money(net(o))} 元給客人。</b>` : '還沒收錢，不用退。'}作廢後會留在報表裡，不能復原。</p><p>原因</p><div class="pick">${['點錯了', '客人不要了', '重複點單', '東西賣完了'].map(w => `<button type="button" data-why="${w}">${w}</button>`).join('')}</div><button type="button" class="no">不作廢</button>`);
       box.onclick = e => { const w = e.target.closest('[data-why]')?.dataset.why; if (!w) return; ctx.orders.void(o.key, w); box.close(); ctx.changed(); ctx.say(`${o.no} 號作廢了`); after?.(); };

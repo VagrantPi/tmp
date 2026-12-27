@@ -1,8 +1,18 @@
-import { SHOP } from '../content.js?v=40d9a4cf'; import { Cart, Orders } from './order.js?v=40d9a4cf'; import { Table } from './table.js?v=40d9a4cf'; import { createTill } from './pay.js?v=40d9a4cf'; import { Rail } from './rail.js?v=40d9a4cf'; import { ShopState } from './shopstate.js?v=40d9a4cf';
+import { SHOP } from '../content.js?v=228dcb29'; import { Cart, Orders, sameDay } from './order.js?v=228dcb29'; import { Table } from './table.js?v=228dcb29'; import { createTill } from './pay.js?v=228dcb29'; import { Rail } from './rail.js?v=228dcb29'; import { ShopState } from './shopstate.js?v=228dcb29';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
-const state = new ShopState(SHOP, store), cart = new Cart(SHOP, store, state), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm), rail = new Rail($('.plates'), calm);
-const q = new URLSearchParams(location.search).get('table'); if (q !== null) cart.setTable(q);
+/* 這支手機是誰。示範共桌時用 ?new 開的分頁算另一位客人，單子和購物車跟原本的分開 */
+const url = new URL(location.href), tab = (() => { try { return sessionStorage; } catch { return null; } })(), rand = () => Math.random().toString(36).slice(2, 10); let extra = tab?.getItem('dingbo.new') || '';
+if (url.searchParams.has('new')) { extra = rand(); tab?.setItem('dingbo.new', extra); url.searchParams.delete('new'); history.replaceState(null, '', url); }
+const own = extra ? { getItem: k => store?.getItem(`${k}.${extra}`) ?? null, setItem: (k, v) => store?.setItem(`${k}.${extra}`, v) } : store;
+let me = extra || own?.getItem('dingbo.me') || ''; if (!me) { me = rand(); try { own?.setItem('dingbo.me', me); } catch { /* 同上 */ } }
+const keep = (k, v) => { try { own?.setItem(k, v); } catch { /* 同上 */ } }, mine = o => o.who ? o.who === me : !extra;
+const state = new ShopState(SHOP, store), cart = new Cart(SHOP, own, state), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm), rail = new Rail($('.plates'), calm);
+/* 這支手機還沒結束的內用單。說過「我是新的客人」的話，之前的不算 */
+let fresh = +(own?.getItem('dingbo.fresh') || 0), lastMove = +(own?.getItem('dingbo.moved') || 0);
+const sitting = () => orders.list.filter(o => !o.demo && o.from === 'qr' && mine(o) && o.at >= fresh && sameDay(o.at, Date.now()) && orders.open(o)), here = () => sitting().filter(o => o.table).at(-1);
+const q = url.searchParams.get('table'), was = here(); let ask = 0;
+if (was && q !== null && +q !== was.table && !(was.moved?.by === 'shop' && was.first === +q) && cart.setTable(q)) ask = +q; else if (q !== null && !was) cart.setTable(q); if (was) cart.setTable(was.table);
 
 /* 正字五筆，每筆都有一點手寫的歪 */
 const ZHENG = ['M5 7.5C14 6 25 7 35 5.5', 'M20.5 7C19.5 15 20.5 24 20 34', 'M21 19.5C26 19 30 19.5 33 18', 'M9.5 17C10 23 9 29 10 34', 'M2.5 35.5C13 34 27 35 38 33.5'];
@@ -18,7 +28,7 @@ const row = (i, n, out = state.out(i.id)) => `<li class="row${out ? ' out' : ''}
 </li>`;
 let nth = 0; $('.menu').innerHTML = SHOP.menu.map(g => `<section><h3>${g.group}</h3><ul>${g.items.map(i => row(i, nth++)).join('')}</ul></section>`).join('');
 $('#where').innerHTML = '<option value="0">外帶</option>' + Array.from({ length: SHOP.tables }, (_, i) => `<option value="${i + 1}">${i + 1} 號桌</option>`).join('');
-$('#where').value = cart.table; $('#where').onchange = e => cart.setTable(e.target.value);
+$('#where').value = cart.table; $('#where').onchange = e => { const t = +e.target.value, o = here(); if (o && t && t !== o.table) { e.target.value = cart.table; swap(o, t); } else cart.setTable(t); };
 
 let writing = null;
 function strokes(el, n) {
@@ -52,7 +62,7 @@ $('.menu').addEventListener('click', e => {
 });
 
 /* 結帳與查詢 */
-const till = createTill({ box: $('.till'), shop: SHOP, cart, orders, calm, check: () => shopSync(), placed(o) {
+const till = createTill({ box: $('.till'), shop: SHOP, cart, orders, calm, check: () => shopSync(), guest: { mine, now: () => ({ who: me, party: here()?.table === cart.table ? here().party : null }) }, placed(o) {
   writing?.progress(1); for (const l of o.items) { for (let k = 0; k < l.qty; k++) { table.remove(l.id); rail.remove(l.id); } sync(document.querySelector(`[data-id="${l.id}"]`)); }
   sum(`點單送出，${o.no} 號`);
 } });
@@ -71,14 +81,24 @@ function shopSync() {
   if (text) till.changed(text); if (seen && $('.look').open) take(); return !text;
 }
 let halted = false, seen = null;
+/* 換桌：店家移的就跟著換；自己掃了別桌的 QR Code 就問一下 */
+function sit(t, text) { cart.setTable(t); $('#where').value = t; if (text) { $('.note').textContent = text; $('.say').textContent = text; } }
+function follow() { const o = sitting().filter(o => (o.moved?.at || 0) > lastMove).sort((a, b) => a.moved.at - b.moved.at).at(-1); if (!o) return; lastMove = o.moved.at; keep('dingbo.moved', lastMove); if (o.moved.by === 'shop') { const text = o.table === cart.table ? '' : o.table ? `店家幫你換到 ${o.table} 號桌。` : '店家把你的單改成外帶了。'; sit(o.table, text); if (text) till.changed(text); } }
+function swap(o, to) {
+  const group = orders.parties(o.table).find(p => p.party === o.party).orders;
+  till.swap({ from: o.table, to, nos: group.map(o => o.no), done(yes) {
+    if (yes) { const now = orders.find(o.key), g = now && orders.parties(now.table).find(p => p.party === now.party)?.orders; if (!g || !orders.move(g.map(x => x.key), to, null, 'guest')) return sit(cart.table, '單子剛剛有變動，請跟櫃檯說要換桌。'); follow(); sit(to, `單子跟著你移到 ${to} 號桌了。`); }
+    else { fresh = Date.now(); keep('dingbo.fresh', fresh); sit(to, `從 ${to} 號桌重新開始點。`); }
+  } });
+}
 
 /* 叫號：店家按「做好了」，這裡就跳出號碼。看過的不會再跳，店家再叫一次才會 */
-const title = document.title; let told = 0; try { told = +store?.getItem('dingbo.told') || 0; } catch { /* 同上 */ }
+const title = document.title; let told = +(own?.getItem('dingbo.told') || 0);
 function news() {
-  orders.load(); till.refresh();
-  const o = orders.list.filter(o => !o.demo && o.from === 'qr' && o.state === 'ready' && o.called > told).sort((a, b) => a.called - b.called)[0];
+  orders.load(); follow(); till.refresh();
+  const o = orders.list.filter(o => !o.demo && o.from === 'qr' && mine(o) && o.state === 'ready' && o.called > told).sort((a, b) => a.called - b.called)[0];
   if (!o) return; document.title = `${o.no} 號好了｜丁伯牛肉麵`; if (!till.hailing(o)) return;
-  told = o.called; try { store?.setItem('dingbo.told', told); } catch { /* 同上 */ } $('.say').textContent = `${o.no} 號，餐點好了`;
+  told = o.called; keep('dingbo.told', told); $('.say').textContent = `${o.no} 號，餐點好了`;
 }
 $('.till').addEventListener('close', () => { document.title = title; });
 addEventListener('storage', e => { if (!e.key || e.key === 'dingbo.orders') news(); if (!e.key || e.key === 'dingbo.shop') shopSync(); });
@@ -123,5 +143,5 @@ if (!calm) {
   const P = [...document.querySelectorAll('.sign path')]; const tl = gsap.timeline();
   P.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L + 1, strokeDashoffset: L + 1 }); tl.to(p, { strokeDashoffset: 0, duration: .1 + L / 900, ease: 'power2.inOut' }, '>-.03'); });
 }
-document.documentElement.classList.add('ready');
+document.documentElement.classList.add('ready'); if (ask) swap(was, ask);
 window.__db = { cart, table, orders };

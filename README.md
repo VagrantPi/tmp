@@ -5,7 +5,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |
-| `sanshi/` | 三十件，網版印 T 恤品牌（平面設計，SVG、Canvas 2D、GSAP），製作中 |
+| `sanshi/` | 三十件，網版印 T 恤品牌的預購網站（平面設計，SVG、GSAP）。換款式先改 `content.js` 和 `art/`，推送前跑 `python3 sanshi/tools/version.py`，測試：`node --test sanshi/test/*.mjs` |
 | `dingbo/` | 丁伯牛肉麵，小吃店形象頁＋菜單＋點餐＋模擬結帳＋店家端（`kitchen.html`：叫號、快速點餐、桌況收款、報表關帳、賣完開關、桌號 QR Code，同一個瀏覽器內同步）（免費可商用照片、GSAP）。換店家先改 `content.js`，推送前跑 `python3 dingbo/tools/version.py`，測試：`node --test dingbo/test/*.mjs` |
 
 ## 新增一個網站

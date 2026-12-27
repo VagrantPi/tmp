@@ -9,6 +9,6 @@ for f in sorted([*pages, *root.glob('art/*'), *root.glob('fonts/*'), *root.glob(
     h.update(f.read_bytes() if f.suffix == '.woff2' else clean(f.read_text('utf-8')).encode())
 v = h.hexdigest()[:8]
 for f in pages:
-    s, n = re.subn(r'''((?:from '\./|href="|src="|url\(|art: ')(?:js/|fonts/|vendor/|art/|content|style|cart)[\w./-]*\.(?:js|css|woff2|svg))(?=['")])''', rf'\1?v={v}', clean(f.read_text('utf-8')))
+    s, n = re.subn(r'''((?:from '\./|href="|src="|url\(|art: ')(?:js/|fonts/|vendor/|art/|content|style|cart|garments)[\w./-]*\.(?:js|css|woff2|svg))(?=['")])''', rf'\1?v={v}', clean(f.read_text('utf-8')))
     f.write_text(s, 'utf-8'); print(f.name, n)
 print(v)

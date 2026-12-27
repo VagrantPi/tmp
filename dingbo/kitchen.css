@@ -1,5 +1,5 @@
-@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2?v=941b5e71) format("woff2");font-display:swap}
-@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2?v=941b5e71) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:900;src:url(fonts/heavy.woff2?v=40d9a4cf) format("woff2");font-display:swap}
+@font-face{font-family:WH;font-weight:500;src:url(fonts/text.woff2?v=40d9a4cf) format("woff2");font-display:swap}
 :root{--slip:#FFD93B;--ink:#1D3FBB;--red:#E4322B;--deep:#B3170F}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -93,6 +93,7 @@ button:disabled{cursor:not-allowed}
 .pad li button{min-height:48px;min-width:48px;font-size:22px}.pad .hot{border:2px solid;font-size:17px;min-height:44px}.pad .hot[aria-pressed=true]{background:#D0211A;color:#fff;border-color:#D0211A}
 .pad li button:disabled{opacity:.35}
 .sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;font-size:18px}.sum b{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+.pad .acts{display:flex;flex-wrap:wrap}.pad .acts .main{width:100%}.pad .acts button:not(.main){flex:1 0 auto;padding:0 12px;white-space:nowrap}
 .tip{font-weight:900;min-height:1.5em;margin-top:8px}
 /* 桌況 */
 .desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:16px}

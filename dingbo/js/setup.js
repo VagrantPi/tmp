@@ -7,7 +7,7 @@ export function createSetup(root, ctx) {
   const $ = s => root.querySelector(s); let made = false;
   async function codes() {
     if (made) return; made = true;
-    try { const { default: qrcode } = await import('../vendor/qrcode.js?v=941b5e71'); $('.sheet').innerHTML = Array.from({ length: shop.tables }, (_, i) => { const q = qrcode(0, 'M'); q.addData(link(i + 1)); q.make(); return `<figure>${q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: `${i + 1} 號桌的點餐 QR Code` })}<figcaption><b>${i + 1} 號桌</b><span>掃碼點餐</span><a href="${link(i + 1)}" target="_blank" rel="noopener" aria-label="在這台開 ${i + 1} 號桌的點餐頁">在這台開</a></figcaption></figure>`; }).join(''); }
+    try { const { default: qrcode } = await import('../vendor/qrcode.js?v=40d9a4cf'); $('.sheet').innerHTML = Array.from({ length: shop.tables }, (_, i) => { const q = qrcode(0, 'M'); q.addData(link(i + 1)); q.make(); return `<figure>${q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: `${i + 1} 號桌的點餐 QR Code` })}<figcaption><b>${i + 1} 號桌</b><span>掃碼點餐</span><a href="${link(i + 1)}" target="_blank" rel="noopener" aria-label="在這台開 ${i + 1} 號桌的點餐頁">在這台開</a></figcaption></figure>`; }).join(''); }
     catch { made = false; $('.sheet').innerHTML = '<p>QR Code 沒有載入成功，切到別頁再回來試一次。</p>'; }
   }
   function draw() {

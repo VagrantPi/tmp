@@ -1,5 +1,5 @@
-import { SHOP } from '../content.js?v=941b5e71'; import { Cart, Orders } from './order.js?v=941b5e71'; import { PAYS } from './pay.js?v=941b5e71'; import { ShopState } from './shopstate.js?v=941b5e71';
-import { createAsk } from './ask.js?v=941b5e71'; import { createCounter } from './counter.js?v=941b5e71'; import { createTables } from './tables.js?v=941b5e71'; import { createReport } from './reportview.js?v=941b5e71'; import { createSetup } from './setup.js?v=941b5e71';
+import { SHOP } from '../content.js?v=40d9a4cf'; import { Cart, Orders } from './order.js?v=40d9a4cf'; import { PAYS } from './pay.js?v=40d9a4cf'; import { ShopState } from './shopstate.js?v=40d9a4cf';
+import { createAsk } from './ask.js?v=40d9a4cf'; import { createCounter } from './counter.js?v=40d9a4cf'; import { createTables } from './tables.js?v=40d9a4cf'; import { createReport } from './reportview.js?v=40d9a4cf'; import { createSetup } from './setup.js?v=40d9a4cf';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
 const orders = new Orders(SHOP, store), state = new ShopState(SHOP, store), LATE = 15;

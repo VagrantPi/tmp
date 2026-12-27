@@ -1,5 +1,5 @@
 /* 收款與作廢的小視窗，桌況、點餐、廚房共用 */
-import { bills } from './report.js?v=941b5e71'; import { net, HOWS } from './order.js?v=941b5e71';
+import { bills } from './report.js?v=40d9a4cf'; import { net, HOWS } from './order.js?v=40d9a4cf';
 export function createAsk(box, ctx) {
   let from = null; const open = html => { from = document.activeElement; box.innerHTML = html; if (!box.open) box.showModal(); box.querySelector('h2').focus(); };
   box.addEventListener('click', e => { if (e.target === box || e.target.closest('.no')) box.close(); });

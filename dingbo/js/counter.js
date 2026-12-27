@@ -1,5 +1,5 @@
 /* 櫃檯快速點餐，也用來改單。沒有照片和動畫，點一下就加一份。 */
-import { Cart } from './order.js?v=941b5e71';
+import { Cart } from './order.js?v=40d9a4cf';
 export function createCounter(root, ctx) {
   const { shop, orders, state } = ctx, cart = new Cart(shop, null, state); let edit = null, table = 0, tip = '';
   const price = id => edit?.items.find(l => l.id === id)?.price ?? cart.items.get(id).price, total = () => [...cart.lines].reduce((n, [id, l]) => n + l.qty * price(id), 0);
@@ -13,7 +13,7 @@ export function createCounter(root, ctx) {
     root.querySelectorAll('.key').forEach(b => { const id = b.dataset.id, out = state.out(id), n = cart.qty(id); b.disabled = out; b.querySelector('small').textContent = out ? '賣完了' : `${price(id)} 元`; b.querySelector('b').textContent = n || ''; b.setAttribute('aria-label', `${cart.items.get(id).name}，${out ? '賣完了' : `${price(id)} 元，加一份`}${n ? `，已有 ${n} 份` : ''}`); });
     $('ul').innerHTML = [...cart.lines].map(([id, l]) => { const i = cart.items.get(id); return `<li data-id="${id}"><span class="nm">${i.name}</span>${i.spicy ? `<button type="button" class="hot" aria-pressed="${l.spicy}" aria-label="${i.name}加辣">辣</button>` : ''}<button type="button" class="less" aria-label="${i.name}少一份">−</button><b>${l.qty}</b><button type="button" class="more" aria-label="${i.name}多一份"${state.out(id) ? ' disabled' : ''}>＋</button></li>`; }).join('') || '<li class="blank">點左邊的菜，就會寫在這裡。</li>';
     $('.sum span').textContent = `${ctx.where({ table })}，${cart.count} 份`; $('.sum b').textContent = `${ctx.money(total())} 元`; const no = cart.count ? '' : ' disabled';
-    $('.acts').innerHTML = edit ? `<button type="button" class="main" data-do="save"${no}>存回去</button><button type="button" data-do="void">作廢這張</button><button type="button" data-do="reset">不改了</button>` : `<button type="button" class="main" data-do="later"${no}>先送單，之後收</button><button type="button" data-do="cash"${no}>現在收款</button><button type="button" data-do="reset"${no}>清掉重點</button>`;
+    $('.acts').innerHTML = edit ? `<button type="button" class="main" data-do="save"${no}>存回去</button><button type="button" data-do="void">作廢這張</button><button type="button" data-do="reset">不改了</button>` : `<button type="button" class="main" data-do="later"${no}>送單，晚點收錢</button><button type="button" data-do="cash"${no}>送單，現在收錢</button><button type="button" data-do="reset"${no}>清空</button>`;
     $('.tip').textContent = tip;
   }
   function reset() { cart.lines.clear(); edit = null; table = 0; tip = ''; }

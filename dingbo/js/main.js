@@ -1,4 +1,4 @@
-import { SHOP } from '../content.js?v=941b5e71'; import { Cart, Orders } from './order.js?v=941b5e71'; import { Table } from './table.js?v=941b5e71'; import { createTill } from './pay.js?v=941b5e71'; import { Rail } from './rail.js?v=941b5e71'; import { ShopState } from './shopstate.js?v=941b5e71';
+import { SHOP } from '../content.js?v=40d9a4cf'; import { Cart, Orders } from './order.js?v=40d9a4cf'; import { Table } from './table.js?v=40d9a4cf'; import { createTill } from './pay.js?v=40d9a4cf'; import { Rail } from './rail.js?v=40d9a4cf'; import { ShopState } from './shopstate.js?v=40d9a4cf';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
 const state = new ShopState(SHOP, store), cart = new Cart(SHOP, store, state), orders = new Orders(SHOP, store), table = new Table($('.dishes'), calm), rail = new Rail($('.plates'), calm);

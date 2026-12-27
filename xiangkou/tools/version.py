@@ -7,9 +7,10 @@ pages = [root / 'index.html', root / 'style.css', root / 'content.js', *sorted(r
 clean = lambda s: re.sub(r'\?v=[0-9a-f]{8}', '', s)
 h = hashlib.sha256()
 for f in sorted([*pages, *root.glob('photos/*'), *root.glob('fonts/*'), *root.glob('vendor/*')]):
-    h.update(f.read_bytes() if f.suffix in ('.woff2', '.webp') else clean(f.read_text('utf-8')).encode())
+    h.update(f.read_bytes() if f.suffix in ('.woff2', '.webp', '.avif') else clean(f.read_text('utf-8')).encode())
 v = h.hexdigest()[:8]
 for f in pages:
-    s, n = re.subn(r'''((?:from '\./|href="|src="|url\()(?:js/|fonts/|vendor/|content|style|cart)[\w./-]*\.(?:js|css|woff2))(?=['")])''', rf'\1?v={v}', clean(f.read_text('utf-8')))
+    s, n = re.subn(r'''((?:from '\./|href="|src="|url\()(?:js/|fonts/|vendor/|content|style|cart|tiny)[\w./-]*\.(?:js|css|woff2))(?=['")])''', rf'\1?v={v}', clean(f.read_text('utf-8')))
+    s = re.sub(r'(photos/[\w-]+\.avif)(?=[ "])', rf'\1?v={v}', s)
     f.write_text(s, 'utf-8'); print(f.name, n)
 print(v)

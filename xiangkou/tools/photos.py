@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""把 Burst 原圖裁成正方形，輸出 photos/名稱.webp（640）和 名稱-l.webp（1200）；圖案 T 恤另外把圖案合成到布料上。
+"""把 Burst 原圖裁成正方形，輸出 photos/名稱-480、-800、-1200.avif 和給舊瀏覽器的 名稱.webp（640），
+另外把每張縮成極小的模糊預覽寫進 js/tiny.js；圖案 T 恤另外把圖案合成到布料上。
 用法：python3 tools/photos.py 原圖資料夾 圖案PNG資料夾　（需要 pillow、numpy）
 原圖檔名是「代號.jpg」、寬 2400；圖案是 tools/art/ 的 SVG 轉成透明背景的 PNG（寬 1200）。畫面會被裁成 4:5，重點要留在中間八成。"""
-import sys
+import base64, io, json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
@@ -15,9 +16,12 @@ CROP = {'tee-gray': (62, *WALL), 'tee-green': (47, *WALL), 'tee-purple': (56, *W
         'shirt': (332, 60, 1376, 2220), 'shell': (362, 420, 0, 1600), 'coat': (108, 0, 400, 2400), 'wide': (444, 560, 520, 1840), 'jeans': (377, 370, 0, 1600)}
 PRINT = {'ride-blue': ('ride', 39), 'ride-green': ('ride', 78), 'truck-gray': ('truck', 62), 'truck-green': ('truck', 47), 'owl-purple': ('owl', 81), 'owl-blue': ('owl', 54)}
 
+TINY = {}
 def save(im, name):
-    im.resize((640, 640), Image.LANCZOS).save(out / f'{name}.webp', quality=58 if name == 'jeans' else 74, method=6)
-    im.resize((1200, 1200), Image.LANCZOS).save(out / f'{name}-l.webp', quality=52 if name == 'jeans' else 72, method=6)
+    hard = name in ('jeans', 'coat')                       # 布紋很細的照片特別佔空間，壓多一點
+    for w, q in ((480, 44), (800, 42), (1200, 46)): im.resize((w, w), Image.LANCZOS).save(out / f'{name}-{w}.avif', quality=q - 10 * hard, speed=4)
+    im.resize((640, 640), Image.LANCZOS).save(out / f'{name}.webp', quality=68 - 16 * hard, method=6)
+    b = io.BytesIO(); im.resize((16, 16), Image.LANCZOS).save(b, 'WEBP', quality=40, method=6); TINY[name] = base64.b64encode(b.getvalue()).decode()
 
 def cut(n, x, y, s): return Image.open(src / f'{n}.jpg').convert('RGB').crop((x, y, x + s, y + s))
 
@@ -38,3 +42,4 @@ for k, v in CROP.items(): save(cut(*v), k)
 for k, v in PRINT.items(): save(printed(*v), k)
 for n in (62, 47, 56, 68, 39, 78, 81, 54, 98, 102):   # 色票用：胸口的平均色
     c = np.asarray(Image.open(src / f'{n}.jpg').convert('RGB').crop((1000, 700, 1350, 1100))).reshape(-1, 3).mean(0); print(n, '#%02x%02x%02x' % tuple(int(v) for v in c))
+(out.parent / 'js/tiny.js').write_text('/* 照片載好之前先顯示的模糊預覽，由 tools/photos.py 產生 */\nexport const TINY = ' + json.dumps(TINY, indent=0) + ';\n', 'utf-8')

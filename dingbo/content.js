@@ -1,6 +1,6 @@
 /* 換客戶時先改這一份：桌數、菜單、價格與照片。
    photo：photos/ 裡的檔名。小圖 檔名.webp（420×420），大圖 檔名-l.webp（900×900），去背、從上方拍。
-   soldOut: true 就不能點；spicy: true 會出現「辣」；r 是上桌時的大小。 */
+   soldOut: true 是每天一開始就賣完（店家端可以隨時切換，隔天回到這裡的設定）；spicy: true 會出現「辣」；r 是上桌時的大小。 */
 export const SHOP = {
   tables: 8,
   maxEach: 20,

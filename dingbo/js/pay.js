@@ -6,14 +6,14 @@ export const PAYS = {
   px: { name: '全支付', point: '全點', off: 20 },
   counter: { name: '到櫃檯結' },
 };
-const STATE = { cooking: '準備中', ready: '好了', done: '完成' };
+const STATE = { cooking: '準備中', ready: '好了', done: '完成', void: '取消了' };
 const $n = n => n.toLocaleString('en-US');
 const place = t => t ? `${t} 號桌` : '外帶';
 const when = at => { const d = new Date(at), z = n => String(n).padStart(2, '0'); return `${d.toDateString() === new Date().toDateString() ? '' : `${d.getMonth() + 1}/${d.getDate()} `}${z(d.getHours())}:${z(d.getMinutes())}`; };
 
-export function createTill({ box, shop, cart, orders, calm, placed }) {
+export function createTill({ box, shop, cart, orders, calm, placed, check }) {
   let step = '', pay = shop.pays[0], points = false, busy = false, order = null, hail = null;
-  const mine = () => orders.list.filter(o => !o.demo);
+  const mine = () => orders.list.filter(o => !o.demo && o.from === 'qr');
   const lines = list => `<ul class="lines">${list.map(l => `<li><span>${cart.items.get(l.id).name}${l.spicy ? '<em>加辣</em>' : ''}</span><span>${l.qty} 份</span><span>${$n(l.qty * l.price)}</span></li>`).join('')}</ul>`;
   const now = () => [...cart.lines].map(([id, l]) => ({ id, qty: l.qty, spicy: l.spicy, price: cart.items.get(id).price }));
   const off = () => points ? PAYS[pay].off : 0;
@@ -21,7 +21,7 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
   const toggle = () => `<label class="pt"><span>${PAYS[pay].point}折抵<small>有 ${PAYS[pay].off} 點可以用</small></span><input type="checkbox" role="switch"${points ? ' checked' : ''}></label>`;
 
   const view = {
-    review: () => `<div class="paper"><h2 tabindex="-1">確認點單</h2><p class="at">${place(cart.table)}</p>${lines(now())}
+    review: () => `<div class="paper"><h2 tabindex="-1">確認點單</h2><p class="gone" role="alert"></p><p class="at">${place(cart.table)}</p>${lines(now())}
       <p class="sum"><span>共 ${cart.count} 份</span><b><small>NT$</small>${$n(cart.total)}</b></p>
       <fieldset><legend>怎麼結帳</legend>${shop.pays.map(k => `<label class="way ${k}"><input type="radio" name="way" value="${k}"${k === pay ? ' checked' : ''}><i aria-hidden="true"></i>${PAYS[k].name}</label>`).join('')}</fieldset>
       <button type="button" class="send" data-do="next">${pay === 'counter' ? '送出點單' : '去結帳'}</button><button type="button" class="shut" data-do="close">回去改點單</button></div>`,
@@ -47,13 +47,13 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
       <p class="at">${order.table ? `餐點會送到 ${order.table} 號桌。` : '外帶請到櫃檯報號碼。'}做好了會在這裡叫號。${order.pay === 'counter' ? '結帳時跟櫃檯說號碼就好。' : ''}</p>${detail(order)}
       <a class="peekin" href="kitchen.html">示範：到店家端叫這一號</a><button type="button" class="send" data-do="close">回到菜單</button><button type="button" class="shut" data-do="list">看我的點單</button></div>`,
 
-    call: () => `<div class="paper hail"><h2 tabindex="-1">餐點好了</h2><p class="no"><b>${hail.no}</b>號</p><p class="at">${hail.table ? `正要送到 ${hail.table} 號桌。` : '請到櫃檯拿餐點。'}${hail.pay === 'counter' ? `還沒結帳的話，跟櫃檯說 ${hail.no} 號。` : ''}</p>${lines(hail.items)}
+    call: () => `<div class="paper hail"><h2 tabindex="-1">餐點好了</h2><p class="no"><b>${hail.no}</b>號</p><p class="at">${hail.table ? `正要送到 ${hail.table} 號桌。` : '請到櫃檯拿餐點。'}${!hail.paid ? `還沒結帳的話，跟櫃檯說 ${hail.no} 號。` : ''}</p>${lines(hail.items)}
       <button type="button" class="send" data-do="close">知道了</button><button type="button" class="shut" data-do="list">看我的點單</button></div>`,
 
-    list: () => `<div class="paper"><h2 tabindex="-1">我的點單</h2>${mine().length ? `<div class="past">${mine().reverse().map((o, i) => `<details data-no="${o.no}"${i ? '' : ' open'}><summary><b>${o.no} 號</b><span class="st ${o.state}">${STATE[o.state]}</span><span>${when(o.at)}</span><span>${$n(o.total - o.off)} 元</span></summary><p class="at">${place(o.table)}</p>${detail(o)}</details>`).join('')}</div><p class="hint">點單只存在這台裝置的瀏覽器裡。</p>` : '<p class="at">還沒送過點單。先去點一碗，送出後就會出現在這裡。</p>'}
+    list: () => `<div class="paper"><h2 tabindex="-1">我的點單</h2>${mine().length ? `<div class="past">${mine().reverse().map((o, i) => `<details data-no="${o.key}"${i ? '' : ' open'}><summary><b>${o.no} 號</b><span class="st ${o.state}">${STATE[o.state]}</span><span>${when(o.at)}</span><span>${$n(o.total - o.off)} 元</span></summary><p class="at">${place(o.table)}${o.state === 'void' ? `。店家取消了這張單（${o.void?.why || '請問櫃檯'}）。` : ''}</p>${detail(o)}</details>`).join('')}</div><p class="hint">點單只存在這台裝置的瀏覽器裡。</p>` : '<p class="at">還沒送過點單。先去點一碗，送出後就會出現在這裡。</p>'}
       <button type="button" class="send" data-do="close">回到菜單</button></div>`,
   };
-  const detail = o => `${lines(o.items)}${o.off ? `<p class="kv"><span>${PAYS[o.pay].point}折抵</span><span>−${o.off}</span></p>` : ''}<p class="sum"><span>${PAYS[o.pay].name}</span><b><small>NT$</small>${$n(o.total - o.off)}</b></p>`;
+  const detail = o => `${lines(o.items)}${o.off ? `<p class="kv"><span>${PAYS[o.pay].point}折抵</span><span>−${o.off}</span></p>` : ''}<p class="sum"><span>${o.pay !== 'counter' ? PAYS[o.pay].name : o.paid ? '櫃檯結清了' : '到櫃檯結'}</span><b><small>NT$</small>${$n(o.total - o.off)}</b></p>`;
 
   const skin = () => PAYS[step] ? step : step === 'wait' ? pay : '';
   function go(s, quiet) {
@@ -68,8 +68,8 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
   }
   const sleep = t => new Promise(r => setTimeout(r, t));
   async function confirm() {
-    if (busy) return; busy = true;
-    order = orders.place(cart, pay, off()); points = false;
+    if (busy || !check()) return; busy = true;      // check：送出前再看一次有沒有賣完或暫停接單
+    order = orders.place(cart, pay, { off: off() }); points = false;
     if (!order) { busy = false; box.close(); return; }
     placed(order);
     if (pay !== 'counter') {
@@ -96,5 +96,10 @@ export function createTill({ box, shop, cart, orders, calm, placed }) {
     go('list', true); box.querySelectorAll('details').forEach(d => { d.open = open.has(d.dataset.no); }); box.scrollTop = top; (at ? box.querySelector(`[data-no="${at}"] summary`) : box.querySelector('h2'))?.focus({ preventScroll: true });
   }
   function hailing(o) { if (busy || (box.open && !['done', 'list', 'call'].includes(step)) || (box.open && step === 'call')) return false; hail = o; go('call'); return true; }
-  return { refresh, hailing, checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
+  /* 店家改了賣完或暫停：正在結帳就退回確認那一頁並說明，單子空了就關掉 */
+  function changed(text) {
+    if (!box.open || busy || !(step === 'review' || PAYS[step])) return; points = false;
+    if (!cart.count) return box.close(); go('review'); box.querySelector('.gone').textContent = text;
+  }
+  return { refresh, hailing, changed, checkout() { if (cart.count) { points = false; go('review'); } }, history() { go('list'); } };
 }

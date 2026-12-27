@@ -6,11 +6,11 @@
 |---|---|
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |
 | `sanshi/` | 三十件，網版印 T 恤品牌（平面設計，SVG、Canvas 2D、GSAP），製作中 |
-| `dingbo/` | 丁伯牛肉麵，小吃店形象頁＋菜單＋點餐＋模擬結帳＋店家端叫號（`kitchen.html`，同一個瀏覽器內同步）（免費可商用照片、GSAP）。換店家先改 `content.js`，推送前跑 `python3 dingbo/tools/version.py`，測試：`node --test dingbo/test/order.test.mjs` |
+| `dingbo/` | 丁伯牛肉麵，小吃店形象頁＋菜單＋點餐＋模擬結帳＋店家端（`kitchen.html`：叫號、快速點餐、桌況收款、報表關帳、賣完開關、桌號 QR Code，同一個瀏覽器內同步）（免費可商用照片、GSAP）。換店家先改 `content.js`，推送前跑 `python3 dingbo/tools/version.py`，測試：`node --test dingbo/test/*.mjs` |
 
 ## 新增一個網站
 1. 新增資料夾，裡面放 `index.html`，資源一律用相對路徑。
 2. 封面圖放進 `covers/`（1440×900）。
 3. 在根目錄 `index.html` 複製一段 `<li>`，改連結、封面、底色與說明。
 
-純靜態、不需建置。店家與內容皆為虛構。GSAP 依其[標準授權](https://gsap.com/standard-license)使用。
+純靜態、不需建置。店家與內容皆為虛構。GSAP 依其[標準授權](https://gsap.com/standard-license)使用；QR Code 使用 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）。

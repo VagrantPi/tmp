@@ -4,22 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>店家端｜丁伯牛肉麵</title>
-<meta name="description" content="丁伯牛肉麵的收單與叫號畫面。（虛構示範網站）">
+<meta name="description" content="丁伯牛肉麵的收單、點餐、收款與報表畫面。（虛構示範網站）">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1D3FBB">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2?v=75f97c2a">
-<link rel="stylesheet" href="kitchen.css?v=75f97c2a">
-<script defer src="vendor/gsap.min.js?v=75f97c2a"></script>
-<link rel="modulepreload" href="content.js?v=75f97c2a"><link rel="modulepreload" href="js/order.js?v=75f97c2a"><link rel="modulepreload" href="js/pay.js?v=75f97c2a">
-<script type="module" src="js/kitchen.js?v=75f97c2a"></script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2?v=941b5e71">
+<link rel="stylesheet" href="kitchen.css?v=941b5e71">
+<script defer src="vendor/gsap.min.js?v=941b5e71"></script>
+<link rel="modulepreload" href="content.js?v=941b5e71"><link rel="modulepreload" href="js/order.js?v=941b5e71"><link rel="modulepreload" href="js/pay.js?v=941b5e71">
+<script type="module" src="js/kitchen.js?v=941b5e71"></script>
 </head>
 <body>
 <header class="top">
   <h1>丁伯<span>店家端</span></h1>
+  <nav class="tabs" aria-label="店家端"><a href="#cook">廚房</a><a href="#order">點餐</a><a href="#tables">桌況</a><a href="#report">報表</a><a href="#setup">菜單與桌號</a></nav>
   <p class="today"></p>
   <button type="button" class="voice" aria-pressed="false">語音叫號：關</button>
 </header>
 <main>
+<div class="view v-cook" data-view="cook">
   <section class="cook" aria-labelledby="h-cook">
     <h2 id="h-cook" tabindex="-1">要做的 <b class="n">0</b></h2>
     <div class="slips"></div>
@@ -31,7 +33,13 @@
     <p class="none">按「做好了」，號碼會出現在這裡，客人那邊也會跳出來。</p>
     <details class="past"><summary>完成的 <b class="n">0</b></summary><ul></ul></details>
   </section>
+</div>
+<div class="view v-order" data-view="order" hidden></div>
+<div class="view v-tables" data-view="tables" hidden></div>
+<div class="view v-report" data-view="report" hidden></div>
+<div class="view v-setup" data-view="setup" hidden></div>
 </main>
+<dialog class="ask" aria-labelledby="ask-h"></dialog>
 <footer class="foot"><p>示範用：和同一個瀏覽器裡的點餐頁同步，單子不會傳到別台裝置。</p><p class="links"><a href="./">客人點餐頁</a><a href="../">看其他示範網站</a></p></footer>
 <p class="say sr" role="status"></p>
 </body>

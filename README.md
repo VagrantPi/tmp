@@ -5,7 +5,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |
-| `xiangkou/` | 巷口，自有品牌服飾店：分類、換色、庫存、購物袋、模擬下單（平面設計，SVG、GSAP）。換品牌先改 `content.js`，新品項畫在 `js/garments.js`；推送前跑 `python3 xiangkou/tools/version.py`，測試：`node --test xiangkou/test/*.mjs` |
+| `xiangkou/` | 巷口，自有品牌服飾店：分類、換色、庫存、購物袋、模擬下單（免費可商用照片、GSAP）。換品牌先改 `content.js` 和 `photos/`，照片裁切與圖案合成在 `tools/photos.py`；推送前跑 `python3 xiangkou/tools/version.py`，測試：`node --test xiangkou/test/*.mjs` |
 | `dingbo/` | 丁伯牛肉麵，小吃店形象頁＋菜單＋點餐＋模擬結帳＋店家端（`kitchen.html`：叫號、快速點餐、桌況收款、報表關帳、賣完開關、桌號 QR Code，同一個瀏覽器內同步）（免費可商用照片、GSAP）。換店家先改 `content.js`，推送前跑 `python3 dingbo/tools/version.py`，測試：`node --test dingbo/test/*.mjs` |
 
 ## 新增一個網站

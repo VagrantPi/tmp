@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""把 Burst 原圖裁成正方形，輸出 photos/名稱.webp（640）和 名稱-l.webp（1200）；圖案 T 恤另外把圖案合成到布料上。
+用法：python3 tools/photos.py 原圖資料夾 圖案PNG資料夾　（需要 pillow、numpy）
+原圖檔名是「代號.jpg」、寬 2400；圖案是 tools/art/ 的 SVG 轉成透明背景的 PNG（寬 1200）。畫面會被裁成 4:5，重點要留在中間八成。"""
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageFilter
+src, art, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(__file__).resolve().parent.parent / 'photos'
+out.mkdir(exist_ok=True)
+# 名稱: (原圖, 裁切左, 上, 邊長)；真人照都從下巴以下開始裁
+WALL = (405, 0, 1600)
+CROP = {'tee-gray': (62, *WALL), 'tee-green': (47, *WALL), 'tee-purple': (56, *WALL), 'tee-teal': (68, *WALL), 'tee-blue': (39, *WALL),
+        'ringer-white': (98, 430, 0, 1600), 'ringer-red': (102, 400, 0, 1600), 'stripe': (417, 395, 0, 1600), 'hoodie': (53, 100, 1010, 2200),
+        'shirt': (332, 60, 1376, 2220), 'shell': (362, 420, 0, 1600), 'coat': (108, 0, 400, 2400), 'wide': (444, 560, 520, 1840), 'jeans': (377, 370, 0, 1600)}
+PRINT = {'ride-blue': ('ride', 39), 'ride-green': ('ride', 78), 'truck-gray': ('truck', 62), 'truck-green': ('truck', 47), 'owl-purple': ('owl', 81), 'owl-blue': ('owl', 54)}
+
+def save(im, name):
+    im.resize((640, 640), Image.LANCZOS).save(out / f'{name}.webp', quality=58 if name == 'jeans' else 74, method=6)
+    im.resize((1200, 1200), Image.LANCZOS).save(out / f'{name}-l.webp', quality=52 if name == 'jeans' else 72, method=6)
+
+def cut(n, x, y, s): return Image.open(src / f'{n}.jpg').convert('RGB').crop((x, y, x + s, y + s))
+
+def printed(kind, n, w=450, cx=1192, top=570):
+    im = Image.open(src / f'{n}.jpg').convert('RGB'); a = Image.open(art / f'{kind}.png').convert('RGBA')
+    h = round(w * a.height / a.width); a = np.asarray(a.resize((w, h), Image.LANCZOS)).astype(float)
+    x = cx - w // 2; box = (x, top, x + w, top + h)
+    rgb, al = a[..., :3], a[..., 3:] / 255
+    if kind == 'ride': al = al * (rgb.min(2, keepdims=True) < 235)          # 白線改成鏤空，露出衣服
+    base = np.asarray(im.crop(box)).astype(float); lum = np.asarray(im.convert('L').filter(ImageFilter.GaussianBlur(.8)).crop(box)).astype(float)
+    shade = np.clip(1 + (lum / lum.mean() - 1) * .75, .6, 1.3)[..., None]   # 布紋和皺褶的明暗
+    ink = np.clip(rgb * .93 + 6, 0, 255) * shade
+    al = np.asarray(Image.fromarray((al[..., 0] * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.6))).astype(float)[..., None] / 255 * .95
+    im.paste(Image.fromarray(np.clip(base * (1 - al) + ink * al, 0, 255).astype('uint8')), box[:2])
+    return im.crop((WALL[0], WALL[1], WALL[0] + WALL[2], WALL[1] + WALL[2]))
+
+for k, v in CROP.items(): save(cut(*v), k)
+for k, v in PRINT.items(): save(printed(*v), k)
+for n in (62, 47, 56, 68, 39, 78, 81, 54, 98, 102):   # 色票用：胸口的平均色
+    c = np.asarray(Image.open(src / f'{n}.jpg').convert('RGB').crop((1000, 700, 1350, 1100))).reshape(-1, 3).mean(0); print(n, '#%02x%02x%02x' % tuple(int(v) for v in c))

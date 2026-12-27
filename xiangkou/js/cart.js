@@ -11,7 +11,7 @@ export class Cart {
   save() { try { this.store.setItem('xiangkou', JSON.stringify({ items: this.items, orders: this.orders })); } catch { /* 無痕模式存不了也能用 */ } }
   good(id) { return this.shop.goods.find(g => g.id === id); }
   has(l) { const g = this.good(l.id); return !!g && !!g.colors[l.color] && g.sizes.includes(l.size); }
-  stock(l) { const g = this.good(l.id); return g.colors[l.color][4][g.sizes.indexOf(l.size)]; }
+  stock(l) { const g = this.good(l.id); return g.colors[l.color][3][g.sizes.indexOf(l.size)]; }
   cap(l) { return Math.min(this.stock(l), this.shop.max); }
   find(l) { return this.items.find(i => i.id === l.id && i.color === l.color && i.size === l.size); }
   n(l) { return this.find(l)?.n || 0; }

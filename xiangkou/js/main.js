@@ -1,12 +1,15 @@
-import { Cart } from './cart.js?v=2bd8ef9e';
-import { garment } from './garments.js?v=2bd8ef9e';
+import { Cart } from './cart.js?v=94c67fc1';
 const S = window.SHOP, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let box; try { box = localStorage; } catch { box = { getItem: () => null, setItem() {} }; }
 const cart = new Cart(S, box), money = n => 'NT$' + n.toLocaleString('en-US'), one = g => g.sizes.length === 1;
-const ink = c => ({ body: c[1], line: c[2], trim: c[3] }), pic = (g, i) => garment(g, ink(g.colors[i]));
+const V = new URL(import.meta.url).search;
+const url = (g, i, big) => `photos/${g.colors[i][2]}${big ? '-l' : ''}.webp${V}`, both = (g, i) => `${url(g, i)} 640w, ${url(g, i, 1)} 1200w`;
+/* 小圖只用 640 的檔；商品格和大圖依螢幕挑 */
+const pic = (g, i, sizes, lazy) => `<img class="cloth" alt="" width="640" height="640" decoding="async"${lazy ? ' loading="lazy"' : ''}${sizes ? ` sizes="${sizes}" srcset="${both(g, i)}"` : ''} src="${url(g, i)}">`;
+const GRID = '(max-width:639px) 100vw, (max-width:1099px) 50vw, 25vw';
 
-$('.goods').innerHTML = S.goods.map(g => `<article class="good ${g.tone}" id="${g.id}" data-kind="${g.kind}">
-  <button type="button" class="look" aria-label="看「${g.name}」的大圖和尺寸">${pic(g, 0)}</button>
+$('.goods').innerHTML = S.goods.map((g, k) => `<article class="good ${g.tone}" id="${g.id}" data-kind="${g.kind}">
+  <button type="button" class="look" aria-label="看「${g.name}」的大圖和尺寸">${pic(g, 0, GRID, k > (innerWidth < 640 ? 0 : 3))}</button>
   <form class="buy" novalidate>
     <div class="top"><h2>${g.name}</h2><p class="price">${money(g.price)}</p></div>
     <div class="row"><fieldset class="colors"><legend class="sr">顏色</legend>${g.colors.map((c, i) => `<label><input type="radio" name="color" value="${i}" aria-label="${c[0]}"${i ? '' : ' checked'}><span style="--c:${c[1]}"></span></label>`).join('')}<b class="cname">${g.colors[0][0]}</b></fieldset><button type="button" class="chart" aria-label="${g.name}的尺寸表">${one(g) ? '看細節' : '尺寸表'}</button></div>
@@ -18,10 +21,14 @@ $('.goods').innerHTML = S.goods.map(g => `<article class="good ${g.tone}" id="${
 for (const g of S.goods) {
   const el = $('#' + g.id), form = $('.buy', el), msg = $('.msg', el);
   const pick = () => { const d = new FormData(form); return { id: g.id, color: +d.get('color'), size: d.get('size') }; };
-  /* 換色時重畫衣服，並更新哪些尺寸賣完了 */
+  /* 換色就換照片；手指或滑鼠碰到這一格時，先把其他顏色載好 */
+  const im = $('.cloth', el); let now = 0;
+  const show = i => { if (i === now) return; now = i; im.srcset = both(g, i); im.src = url(g, i); };
+  if (g.colors.length > 1) for (const t of ['pointerenter', 'focusin']) el.addEventListener(t, () => g.colors.forEach((c, i) => { if (i) { const x = new Image(); x.sizes = GRID; x.srcset = both(g, i); } }), { once: true });
+  /* 更新哪些尺寸賣完了 */
   const paint = () => {
-    const p = pick(), c = g.colors[p.color]; $('.look', el).innerHTML = pic(g, p.color); $('.cname', el).textContent = c[0];
-    $$('.sizes input', el).forEach((r, i) => { r.disabled = !c[4][i]; if (r.disabled) r.checked = false; r.setAttribute('aria-label', g.sizes[i] + (r.disabled ? '，賣完了' : '')); });
+    const p = pick(), c = g.colors[p.color]; show(p.color); $('.cname', el).textContent = c[0];
+    $$('.sizes input', el).forEach((r, i) => { r.disabled = !c[3][i]; if (r.disabled) r.checked = false; r.setAttribute('aria-label', g.sizes[i] + (r.disabled ? '，賣完了' : '')); });
   };
   const hint = () => { const p = pick(), n = p.size ? cart.stock(p) : 9; msg.textContent = n <= 3 ? `${one(g) ? '' : p.size + ' 號'}剩 ${n} 件` : ''; };
   paint(); hint();
@@ -37,7 +44,7 @@ for (const g of S.goods) {
 }
 const count = () => { $('.count').textContent = cart.pieces; };
 
-/* 唯一的動畫：衣服縮小飛進右上角的購物袋 */
+/* 唯一的動畫：照片縮小飛進右上角的購物袋 */
 function fly(el) {
   const G = !calm && window.gsap; if (!G) return;
   const a = $('.look', el), r = a.getBoundingClientRect(), t = $('.count').getBoundingClientRect(), c = document.createElement('div');
@@ -59,7 +66,7 @@ const look = $('.lookbox'), bag = $('.bag'); let way = 'store', done = null;
 for (const d of [look, bag]) d.addEventListener('click', e => { if (e.target === d || e.target.closest('.close')) d.close(); });
 function openLook(g, i) {
   look.className = 'lookbox ' + g.tone;
-  $('.in', look).innerHTML = `<div class="big">${pic(g, i)}</div><div class="txt"><h2>${g.name}</h2><p>${g.say}</p><p>${g.cloth}${g.wash}</p>
+  $('.in', look).innerHTML = `<div class="big">${pic(g, i, '(max-width:639px) 100vw, 520px')}</div><div class="txt"><h2>${g.name}</h2><p>${g.say}</p><p>${g.cloth}${g.wash}</p>
     ${g.chart ? `<table><caption>${g.kind === '褲子' ? '單位公分' : '平放量，單位公分'}</caption><tr><th scope="col">尺寸</th>${g.chart.cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr>${g.sizes.map(z => `<tr><th scope="row">${z}</th>${g.chart.rows[z].map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>` : ''}
     <button type="button" class="btn close">${one(g) ? '回去選顏色' : '回去選尺寸'}</button></div>`;
   look.showModal(); look.scrollTop = 0;

@@ -16,6 +16,13 @@ CROP = {'tee-gray': (62, *WALL), 'tee-green': (47, *WALL), 'tee-purple': (56, *W
         'shirt': (332, 60, 1376, 2220), 'shell': (362, 420, 0, 1600), 'coat': (108, 0, 400, 2400), 'wide': (444, 560, 520, 1840), 'jeans': (377, 370, 0, 1600)}
 PRINT = {'ride-blue': ('ride', 39), 'ride-green': ('ride', 78), 'truck-gray': ('truck', 62), 'truck-green': ('truck', 47), 'owl-purple': ('owl', 81), 'owl-blue': ('owl', 54)}
 
+# 近看：同一張原圖的特寫（左, 上, 邊長），輸出 名稱-z-800.avif 和 名稱-z.webp
+ZOOM = {'tee': (820, 420, 760), 'print': (862, 530, 660), 'ringer-white': (1000, 90, 800), 'ringer-red': (1000, 120, 800), 'stripe': (820, 170, 760), 'hoodie': (700, 1230, 1200),
+        'shirt': (900, 1480, 1200), 'shell': (980, 230, 850), 'coat': (1250, 700, 1100), 'wide': (1350, 720, 1000), 'jeans': (850, 150, 900)}
+def close(im, name):
+    x, y, s = ZOOM.get(name) or ZOOM['tee' if name.startswith('tee') else 'print']; z = im.crop((x, y, x + s, y + s)).resize((800, 800), Image.LANCZOS)
+    z.save(out / f'{name}-z-800.avif', quality=42, speed=4); z.resize((640, 640), Image.LANCZOS).save(out / f'{name}-z.webp', quality=60, method=6)
+
 TINY = {}
 def save(im, name):
     hard = name in ('jeans', 'coat')                       # 布紋很細的照片特別佔空間，壓多一點
@@ -36,9 +43,10 @@ def printed(kind, n, w=450, cx=1192, top=570):
     ink = np.clip(rgb * .93 + 6, 0, 255) * shade
     al = np.asarray(Image.fromarray((al[..., 0] * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.6))).astype(float)[..., None] / 255 * .95
     im.paste(Image.fromarray(np.clip(base * (1 - al) + ink * al, 0, 255).astype('uint8')), box[:2])
+    close(im, f'{kind}-{next(c for c, v in PRINT.items() if v == (kind, n)).split("-")[1]}')
     return im.crop((WALL[0], WALL[1], WALL[0] + WALL[2], WALL[1] + WALL[2]))
 
-for k, v in CROP.items(): save(cut(*v), k)
+for k, v in CROP.items(): save(cut(*v), k); close(Image.open(src / f'{v[0]}.jpg').convert('RGB'), k)
 for k, v in PRINT.items(): save(printed(*v), k)
 for n in (62, 47, 56, 68, 39, 78, 81, 54, 98, 102):   # 色票用：胸口的平均色
     c = np.asarray(Image.open(src / f'{n}.jpg').convert('RGB').crop((1000, 700, 1350, 1100))).reshape(-1, 3).mean(0); print(n, '#%02x%02x%02x' % tuple(int(v) for v in c))

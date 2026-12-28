@@ -1,8 +1,8 @@
 /* 店家端的房間、預約、客人、報表、設定 */
-import { day, each, nextMonth, nights, plus, week } from './stay.js?v=1862c71a';
-import { csv, people, report, WAYS } from './report.js?v=1862c71a';
+import { WAYS, day, due, each, nextMonth, nights, paid, plus, week } from './stay.js?v=64da60be';
+import { csv, people, report } from './report.js?v=64da60be';
 export function views(ctx) {
-  const { $, $$, stay, Y, STATE, esc, money, where, span, what, badge, say, sheet, off } = ctx, V = {}, wide = matchMedia('(min-width:900px)');
+  const { $, $$, stay, Y, STATE, esc, money, where, span, what, badge, cash, care, say, sheet, off } = ctx, V = {}, wide = matchMedia('(min-width:900px)');
   wide.addEventListener('change', () => ctx.draw());
 
   /* 房間：一間一列、一天一格，入住和離開各佔半格，同一天有人走有人來也看得清楚 */
@@ -18,12 +18,12 @@ export function views(ctx) {
   };
 
   /* 預約與費用 */
-  const KIND = { next: ['接下來', b => stay.early(b) || b.state === 'in'], wait: ['等你確認', b => b.state === 'wait'], owe: ['還沒收', b => !off(b) && !b.paid && ['in', 'out'].includes(b.state)], paid: ['收過了', b => !!b.paid], off: ['取消和婉拒', b => off(b)] };
+  const KIND = { next: ['接下來', b => stay.early(b) || b.state === 'in'], wait: ['等你確認', b => b.state === 'wait'], owe: ['還沒收', b => !off(b) && due(b) > 0 && ['in', 'out'].includes(b.state)], paid: ['付清了', b => !off(b) && paid(b)], off: ['取消和婉拒', b => off(b)] };
   let kind = 'next', much = 20;
   V.books = el => {
     const back = kind === 'paid' || kind === 'off', l = stay.list.filter(KIND[kind][1]).sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) * (back ? -1 : 1));
-    el.innerHTML = `<h1 tabindex="-1">預約</h1><div class="chips big" role="group" aria-label="看哪些">${Object.entries(KIND).map(([k, [t, f]]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t} ${stay.list.filter(f).length}</button>`).join('')}</div>${kind === 'owe' && l.length ? `<p class="sumup">總共還有 <b>${money(l.reduce((s, b) => s + b.price, 0))}</b> 沒收。</p>` : ''}
-      ${l.length ? `<ul class="rows list">${l.slice(0, much).map(b => `<li data-no="${b.no}"><button type="button" class="who" data-open><b>${esc(b.pet)}</b><span>${span(b)}</span><span>${where(b)}</span></button><div class="do">${badge(b)}<b class="amt">${money(b.price)}<small>${b.paid ? `${WAYS[b.paid.how]}，收過了` : off(b) ? '不用收' : '還沒收'}</small></b></div></li>`).join('')}</ul>${l.length > much ? `<button type="button" class="btn small alt" data-more>再看 20 筆，還有 ${l.length - much} 筆</button>` : ''}` : '<p class="none">這裡目前沒有預約。</p>'}`;
+    el.innerHTML = `<h1 tabindex="-1">預約</h1><div class="chips big" role="group" aria-label="看哪些">${Object.entries(KIND).map(([k, [t, f]]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t} ${stay.list.filter(f).length}</button>`).join('')}</div>${kind === 'owe' && l.length ? `<p class="sumup">總共還有 <b>${money(l.reduce((s, b) => s + due(b), 0))}</b> 沒收。</p>` : ''}
+      ${l.length ? `<ul class="rows list">${l.slice(0, much).map(b => `<li data-no="${b.no}"><button type="button" class="who" data-open><b>${esc(b.pet)}</b><span>${span(b)}</span><span>${where(b)}</span>${kind === 'wait' ? care(b) : ''}</button><div class="do">${badge(b)}<b class="amt">${money(b.price)}<small>${cash(b)}</small></b></div></li>`).join('')}</ul>${l.length > much ? `<button type="button" class="btn small alt" data-more>再看 20 筆，還有 ${l.length - much} 筆</button>` : ''}` : '<p class="none">這裡目前沒有預約。</p>'}`;
     el.onclick = e => { const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; much = 20; ctx.draw(); $(`[data-kind=${kind}]`, el).focus({ preventScroll: true }); } else if (e.target.closest('[data-more]')) { much += 20; ctx.draw(); $$('[data-open]', el)[much - 20]?.focus({ preventScroll: true }); } };
   };
 
@@ -47,12 +47,12 @@ export function views(ctx) {
   V.report = el => {
     const r = report(stay, ym), now = stay.today.slice(0, 7), max = r.all, big = Math.max(1, ...r.ways.map(w => w[1])), M = m => `${+m.slice(0, 4)} 年 ${+m.slice(5)} 月`;
     const bars = (l, m, f) => `<ul class="hb">${l.map(([t, v]) => `<li><span>${t}</span><i style="--w:${m ? v / m * 100 : 0}%"></i><b>${f(v)}</b></li>`).join('')}</ul>`;
-    el.innerHTML = `<h1 tabindex="-1">報表</h1><div class="tools"><button type="button" class="btn small alt" data-m="-1" aria-label="上個月"${ym <= nextMonth(now, -1) ? ' disabled' : ''}>‹</button><p><b>${M(ym)}</b></p><button type="button" class="btn small alt" data-m="1" aria-label="下個月"${ym >= nextMonth(now, 2) ? ' disabled' : ''}>›</button><button type="button" class="btn small" data-csv${r.paid.length ? '' : ' disabled'}>下載收款明細</button></div>
-      <p class="huge">${money(r.got)}<small>這個月收到的錢，共 ${r.paid.length} 筆</small></p>
+    el.innerHTML = `<h1 tabindex="-1">報表</h1><div class="tools"><button type="button" class="btn small alt" data-m="-1" aria-label="上個月"${ym <= nextMonth(now, -1) ? ' disabled' : ''}>‹</button><p><b>${M(ym)}</b></p><button type="button" class="btn small alt" data-m="1" aria-label="下個月"${ym >= nextMonth(now, 2) ? ' disabled' : ''}>›</button><button type="button" class="btn small" data-csv${r.rows.length ? '' : ' disabled'}>下載收款明細</button></div>
+      <p class="huge">${money(r.got)}<small>這個月實收：收了 ${money(r.took)}${r.back ? `，退回 ${money(r.back)}` : ''}</small></p>
       <dl class="nums"><div><dt>住了幾晚</dt><dd>${r.nights}</dd></div><div><dt>房間住滿幾成</dt><dd>${Math.round(r.full * 100)}%</dd></div><div><dt>接走還沒收</dt><dd>${money(r.owe)}</dd></div><div><dt>取消和婉拒</dt><dd>${r.cancel} 筆</dd></div></dl>
       <section class="part"><h2>每天住了幾間</h2><p class="tip" role="status">全部 ${max} 間。點一天看數字。</p><div class="days31" role="group" aria-label="每天住了幾間">${r.days.map(d => `<button type="button" data-d="${d}" aria-label="${day(d)}，${r.daily[d]} 間"><i style="--h:${r.daily[d] / max * 100}%"></i><small>${+d.slice(8) % 5 === 0 || d.endsWith('01') ? +d.slice(8) : ''}</small></button>`).join('')}</div></section>
       <div class="cols"><section class="part"><h2>怎麼收的</h2>${bars(r.ways.map(([k, v]) => [WAYS[k], v]), big, money)}</section><section class="part"><h2>哪種房住得多</h2>${bars(Object.entries(r.room).map(([k, v]) => [Y.room[k].name, v / (Y.room[k].n * r.days.length) * 100]), 100, v => Math.round(v) + '%')}</section><section class="part"><h2>加購</h2>${bars(r.extra.map(([k, v]) => [Y.extra[k].name, v]), Math.max(1, ...r.extra.map(x => x[1])), v => v + ' 次')}</section></div>
-      <p class="tiny">住了幾晚包含訂好、還沒來的，不含等確認的。收到的錢看收錢那天算。</p>`;
+      <p class="tiny">住了幾晚包含訂好、還沒來的，不含等確認的。錢看收或退的那天算，客人用點數折掉的不算在內。「怎麼收的」是退回之前的金額。</p>`;
     const tip = e => { const d = e.target.closest('[data-d]')?.dataset.d; if (d) $('.tip', el).textContent = `${day(d)}住了 ${r.daily[d]} 間，全部 ${max} 間。`; };
     $('.days31', el).onpointerover = tip; $('.days31', el).onfocusin = tip; $('.days31', el).addEventListener('focusin', tip);
     el.onclick = e => { tip(e); const m = e.target.closest('[data-m]'); if (m) { ym = nextMonth(ym, +m.dataset.m); ctx.draw(); $(`[data-m="${m.dataset.m}"]:not(:disabled)`, el)?.focus({ preventScroll: true }); } else if (e.target.closest('[data-csv]')) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(stay, r)], { type: 'text/csv' })); a.download = `小院子收款-${ym}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } };

@@ -1,7 +1,7 @@
-import { TINY } from './tiny.js?v=1862c71a';
-import { Stay, day, plus } from './stay.js?v=1862c71a';
-import { seed } from './seed.js?v=1862c71a';
-import { calendar } from './cal.js?v=1862c71a';
+import { TINY } from './tiny.js?v=64da60be';
+import { Stay, day, plus } from './stay.js?v=64da60be';
+import { seed } from './seed.js?v=64da60be';
+import { calendar } from './cal.js?v=64da60be';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let box; try { box = localStorage; box.getItem('x'); } catch { box = { getItem: () => null, setItem() {} }; }
 const stay = new Stay(window.YARD, box, undefined, seed), Y = stay.y, money = n => (n < 0 ? '−' : '') + 'NT$' + Math.abs(n).toLocaleString('en-US'), V = new URL(import.meta.url).search;
@@ -33,8 +33,8 @@ function paint() {
   const { size, from, to } = pick, ok = from && to ? stay.rooms(size, from, to) : stay.fits(size); if (!ok.includes(pick.room)) pick.room = ok[0] || '';
   $('.rooms .opts', steps).innerHTML = stay.fits(size).map(k => { const r = Y.room[k], left = from && to ? stay.left(k, from, to).length : -1; return radio('room', k, k === pick.room, `<b>${r.name}</b><small>${r.say}</small><small class="r">${r.add ? `一晚加 ${money(r.add)}` : '不加價'}${left === 0 ? '，這幾天滿了' : left > 0 && left < 3 ? `，剩 ${left} 間` : ''}</small>`, left === 0); }).join('');
   const go = from && to && pick.room, p = go && stay.price(pick);
-  sum.innerHTML = go ? `<h3>${day(from)}<br>到 ${day(to)}</h3><p>${Y.size[size][0]}${pick.count > 1 ? '兩隻' : ''}，${Y.room[pick.room].name}</p>${p.lines.map(l => `<p class="line"><span>${l[0]}</span><span>${money(l[1])}</span></p>`).join('')}<p class="line total"><span>${p.nights} 晚總共</span><b>${money(p.total)}</b></p><button type="button" class="btn go">填資料，送出預約</button><p class="tiny">接回家那天再付，現在不用付錢。</p>` : `<h3>選好入住和離開的日子，這裡就會算好價錢。</h3><p>標「滿」的日子沒有空房。連假每晚多 ${Y.holiday.add} 元，標在日期下面。</p>`;
-  dock.hidden = !go; dock.innerHTML = go ? `<p><b>${money(p.total)}</b>${p.nights} 晚</p><button type="button" class="btn go">填資料，送出</button>` : '';
+  sum.innerHTML = go ? `<h3>${day(from)}<br>到 ${day(to)}</h3><p>${Y.size[size][0]}${pick.count > 1 ? '兩隻' : ''}，${Y.room[pick.room].name}</p>${p.lines.map(l => `<p class="line"><span>${l[0]}</span><span>${money(l[1])}</span></p>`).join('')}<p class="line total"><span>${p.nights} 晚總共</span><b>${money(p.total)}</b></p><button type="button" class="btn go">填資料，付款</button><p class="tiny">用 LINE Pay、街口支付或全支付，付完就訂好。</p>` : `<h3>選好入住和離開的日子，這裡就會算好價錢。</h3><p>標「滿」的日子沒有空房。連假每晚多 ${Y.holiday.add} 元，標在日期下面。</p>`;
+  dock.hidden = !go; dock.innerHTML = go ? `<p><b>${money(p.total)}</b>${p.nights} 晚</p><button type="button" class="btn go">填資料，付款</button>` : '';
 }
 steps.addEventListener('change', e => { const { name, value } = e.target; if (name === 'extra') pick.extra = $$('[name=extra]:checked', steps).map(x => x.value); else if (name) pick[name] = name === 'count' ? +value : value; if (name === 'size') cal.size(value); paint(); if (name === 'room') $(`[name=room][value=${value}]`, steps).focus({ preventScroll: true }); });
 makeCal(); paint(); wide.addEventListener('change', makeCal);
@@ -60,7 +60,7 @@ $('.credit').innerHTML = `<p>狗的照片大多來自 <a href="https://www.shopi
 
 /* 填資料、我的預約：用到才載入，失敗下次再試 */
 let mod = null; const ctx = { Y, stay, photo, esc, pick, money, form: $('.form'), mine: $('.mine'), changed() { cal.clear(); pick.from = pick.to = ''; paint(); }, repaint() { cal.draw(); paint(); } };
-const load = () => mod ||= import('./book.js?v=1862c71a').then(m => m.createBook(ctx)).catch(e => { mod = null; throw e; });
+const load = () => mod ||= import('./book.js?v=64da60be').then(m => m.createBook(ctx)).catch(e => { mod = null; throw e; });
 document.addEventListener('click', async e => {
   const b = e.target.closest('.go, .mybtn'); if (!b || b.closest('dialog')) return; const was = b.textContent;
   try { const m = await load(); b.matches('.go') ? m.fill() : m.list(); } catch { b.textContent = '沒載入，再按一次'; setTimeout(() => { b.textContent = was; }, 2500); }

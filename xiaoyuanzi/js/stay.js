@@ -1,5 +1,6 @@
 /* 日期、房況、價錢、預約：只管資料，不碰畫面。客人頁和店家端共用，存在同一個瀏覽器。
-   一筆預約 { no, by, pet, kind, owner, phone, size, count, room, unit, from, to, extra, note, state, price, paid, log }
+   一筆預約 { no, by, pet, kind, owner, phone, size, count, room, unit, from, to, extra, note, care, vac, state, why, price, pays, log }
+   pays 是每次收錢 { how, at, amt, pts, web }：pts 是用點數折掉的，退回記成負數，web 是客人在網站上付的；care 是要特別照顧的事，有寫才需要店家確認。
    by 是 web（客人訂）、tel（店家加）、demo（示範資料，每天重排）；unit 是第幾間；to 是離開那天，那一晚不算。
    客人填的姓名和電話不存；owner、phone 只有示範資料才有。 */
 const DAY = 864e5, two = n => String(n).padStart(2, '0');
@@ -17,6 +18,14 @@ export const nextMonth = (ym, k = 1) => { const [y, m] = ym.split('-').map(Numbe
 export const monthsOn = (s, k) => { const ym = nextMonth(s.slice(0, 7), k), end = month(ym).at(-1), d = `${ym}-${s.slice(8)}`; return d > end ? end : d; };
 const KEY = 'xiaoyuanzi', STATES = ['wait', 'ok', 'in', 'out', 'cancel', 'refuse'];
 export const off = b => b.state === 'cancel' || b.state === 'refuse';
+export const WAYS = { line: 'LINE Pay', jko: '街口支付', px: '全支付', cash: '現金', bank: '轉帳' };
+const sum = (l, k) => l.reduce((s, p) => s + (p[k] || 0), 0);
+/* 已經付了多少（含點數）、還差多少、付清了沒 */
+export const got = b => sum(b.pays, 'amt') + sum(b.pays, 'pts');
+export const due = b => b.price - got(b);
+export const paid = b => b.pays.length > 0 && due(b) <= 0;
+/* 退回 n 元：先退錢，再退點數，退回原本付的方式 */
+function giveBack(b, n, at) { if (n <= 0) return; const amt = Math.min(n, sum(b.pays, 'amt')), pts = n - amt, p = b.pays.at(-1); b.pays.push({ how: p.how, at, amt: -amt, ...(pts ? { pts: -pts } : {}), ...(p.web ? { web: true } : {}) }); }
 
 export class Stay {
   constructor(yard, store, today = iso(new Date()), seed = null) { this.base = structuredClone(yard); this.y = structuredClone(yard); this.store = store; this.today = today; this.seed = seed; this.read(); }
@@ -30,10 +39,13 @@ export class Stay {
     Y.holiday.add = num(P.holiday, B.holiday.add);
     this.prices = P; this.shut = (Array.isArray(d.shut) ? d.shut : []).filter(x => x && x.from && x.to && x.from <= x.to); this.memo = d.memo || {}; this.seeded = d.seeded || '';
     const raw = (Array.isArray(d.list) ? d.list : []).filter(b => b && b.no && Y.room[b.room] && Y.size[b.size] && b.from && b.to && nights(b.from, b.to) > 0 && STATES.includes(b.state));
+    /* 上一版只記 paid 一次收清，換成 pays */
+    for (const b of raw) { if (!Array.isArray(b.pays)) b.pays = b.paid ? [{ how: b.paid.how, at: b.paid.at, amt: b.price }] : []; delete b.paid; b.care = (Array.isArray(b.care) ? b.care : []).filter(k => Y.care[k]); }
     this.list = raw.filter(b => b.unit >= 0); this.index();
     /* 上一版存的預約沒有房號，補一間給它 */
     for (const b of raw) if (!(b.unit >= 0)) { this.list.push({ ...b, by: 'web', unit: this.left(b.room, b.from, b.to)[0] ?? 0 }); this.index(); }
-    if (this.seed && this.seeded !== this.today) { this.list = this.list.filter(b => b.by !== 'demo'); this.index(); this.seeded = this.today; this.list = [...this.seed(this), ...this.list]; this.save(); }
+    const mark = this.today + '#2'; // 示範資料的格式改了就加一號，舊的才會重排
+    if (this.seed && this.seeded !== mark) { this.list = this.list.filter(b => b.by !== 'demo'); this.index(); this.seeded = mark; this.list = [...this.seed(this), ...this.list]; this.save(); }
   }
   save() {
     this.index(); const d = this.kept = { list: this.list, prices: this.prices, shut: this.shut, memo: this.memo, seeded: this.seeded };
@@ -77,38 +89,45 @@ export class Stay {
   find(no) { return this.list.find(b => b.no === no); }
   /* 客人自己訂的，不含示範資料和店家加的 */
   get mine() { return this.list.filter(b => b.by === 'web'); }
-  /* 送出預約；沒空房就回傳 null。不收飼主姓名電話 */
-  add({ pet, size, count = 1, room, from, to, extra = [], note = '', by = 'web', unit }) {
+  /* 送出預約；沒空房就回傳 null。付完就訂好，只有要特別照顧的才等店家確認。不收飼主姓名電話；pay 是 { how, pts } */
+  add({ pet, size, count = 1, room, from, to, extra = [], note = '', care = [], vac = false, by = 'web', unit, pay }) {
     this.read(); if (!this.canIn(size, from) || to > this.last() || !this.y.room[room]?.for.includes(size)) return null;
     const l = this.left(room, from, to); if (!l.length) return null;
-    const b = { no: 'Y' + (2001 + this.list.filter(b => b.by !== 'demo').length), by, pet, size, count, room, unit: l.includes(unit) ? unit : l[0], from, to, extra, note, state: by === 'web' ? 'wait' : 'ok' };
-    b.price = this.price(b).total; this.list.push(b); this.save(); return b;
+    const b = { no: 'Y' + (2001 + this.list.filter(b => b.by !== 'demo').length), by, pet, size, count, room, unit: l.includes(unit) ? unit : l[0], from, to, extra, note, care, vac, state: by === 'web' && care.length ? 'wait' : 'ok', pays: [] };
+    b.price = this.price(b).total; if (pay) this.take(b, pay); this.list.push(b); this.save(); return b;
   }
   /* 改一筆：先重讀再改；fn 回傳 false 代表不能改 */
   edit(no, fn) { this.read(); const b = this.find(no); if (!b || fn(b) === false) return false; this.save(); return true; }
+  /* 客人在網站上付清剩下的 */
+  take(b, { how, pts = 0 }) { const n = due(b), p = Math.min(pts, n); b.pays.push({ how, at: this.today, amt: n - p, ...(p ? { pts: p } : {}), web: true }); }
   early(b) { return b.state === 'wait' || b.state === 'ok'; }
-  /* 客人改日期：還沒入住才行，重新算價錢，再等店家確認 */
-  move(no, from, to) {
+  /* 客人自己能不能改、能不能取消：入住前一天以前 */
+  canEdit(b) { return this.early(b) && this.today < b.from; }
+  /* 改日期要補多少（正數）或退多少（負數）；沒付過錢的是 0 */
+  gap(b, from, to) { return b.pays.length ? this.price({ ...b, from, to }).total - got(b) : 0; }
+  /* 客人改日期：重新算價錢，變貴要帶 pay 補差額，變便宜就退回 */
+  move(no, from, to, pay) {
     return this.edit(no, b => {
-      const l = this.left(b.room, from, to, no); if (!this.early(b) || !this.canIn(b.size, from, no) || to > this.last() || !l.length) return false;
-      Object.assign(b, { from, to, unit: l.includes(b.unit) ? b.unit : l[0], state: 'wait' }); if (!b.paid) b.price = this.price(b).total;
+      const l = this.left(b.room, from, to, no), n = this.gap(b, from, to); if (n > 0 && !pay) return false; if (!this.canEdit(b) || !this.canIn(b.size, from, no) || to > this.last() || !l.length) return false;
+      Object.assign(b, { from, to, unit: l.includes(b.unit) ? b.unit : l[0] }); b.price = this.price(b).total; if (n > 0) this.take(b, pay); else giveBack(b, -n, this.today);
     });
   }
-  cancel(no) { return this.edit(no, b => { if (!this.early(b)) return false; b.state = 'cancel'; }); }
+  cancel(no) { return this.edit(no, b => { if (!this.canEdit(b)) return false; b.state = 'cancel'; giveBack(b, got(b), this.today); }); }
   /* 下一步：待確認→已確認→住宿中→已結束 */
   next(no) { const f = ['wait', 'ok', 'in', 'out']; return this.edit(no, b => { const i = f.indexOf(b.state); if (i < 0 || i > 2) return false; b.state = f[i + 1]; }); }
 
   /* 以下是店家端用的 */
-  refuse(no) { return this.edit(no, b => { if (b.state !== 'wait') return false; b.state = 'refuse'; }); }
+  /* 婉拒或取消：要有原因，付過的全額退回 */
+  drop(no, why) { return this.edit(no, b => { if (!why || !this.early(b)) return false; b.state = b.state === 'wait' ? 'refuse' : 'cancel'; b.why = why; giveBack(b, got(b), this.today); }); }
   /* 換房或改日期：狀態不變；收過錢的不改價錢 */
   place(no, { room, unit, from, to }) {
     return this.edit(no, b => {
       const n = { room: room ?? b.room, from: from ?? b.from, to: to ?? b.to }; if (off(b) || b.state === 'out' || !this.y.room[n.room].for.includes(b.size)) return false;
       const l = this.left(n.room, n.from, n.to, no), u = unit ?? (n.room === b.room && l.includes(b.unit) ? b.unit : l[0]); if (!l.includes(u)) return false;
-      Object.assign(b, n, { unit: u }); if (!b.paid) b.price = this.price(b).total;
+      Object.assign(b, n, { unit: u }); if (!b.pays.length) b.price = this.price(b).total;
     });
   }
-  pay(no, how) { return this.edit(no, b => { if (off(b) || b.paid) return false; b.paid = { how, at: this.today }; }); }
+  pay(no, how) { return this.edit(no, b => { if (off(b) || paid(b)) return false; b.pays.push({ how, at: this.today, amt: due(b) }); }); }
   write(no, log, d = this.today) { return this.edit(no, b => { if (b.state !== 'in') return false; (b.log ||= {})[d] = log; }); }
   /* 復原：放回改之前的樣子；房間已經被別人訂走就不行 */
   undo(old) {

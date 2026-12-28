@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>店家端｜小院子寵物旅館</title>
+<meta name="description" content="小院子寵物旅館的排房、確認預約、聯絡簿、收款與報表。（虛構示範網站）">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc933">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/heavy.woff2?v=1862c71a">
+<link rel="stylesheet" href="style.css?v=1862c71a">
+<link rel="stylesheet" href="admin.css?v=1862c71a">
+</head>
+<body class="admin">
+<header class="top">
+  <p class="logo"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M3 21 24 3l21 18v20H3Z" fill="#fff"/><path d="M17 41V29a7 7 0 0 1 14 0v12Z" fill="#14264d"/><path d="M0 41h48" stroke="#1f7a3d" stroke-width="6"/></svg><span>小院子<small>店家端</small></span></p>
+  <nav class="menu" aria-label="店家端"><a href="#today">今天</a><a href="#rooms">房間</a><a href="#books">預約</a><a href="#people">客人</a><a href="#report">報表</a><a href="#set">設定</a></nav>
+  <button type="button" class="btn small plus">新增預約</button>
+</header>
+<main>
+  <section data-view="today"></section>
+  <section data-view="rooms" hidden></section>
+  <section data-view="books" hidden></section>
+  <section data-view="people" hidden></section>
+  <section data-view="report" hidden></section>
+  <section data-view="set" hidden></section>
+</main>
+<footer><p>示範用的店家端。客人、電話和金額都是假的，只和同一個瀏覽器裡的客人頁同步，不會傳到別台裝置。示範資料每天重排，你自己加的預約會留著。</p><p class="links"><a href="./">客人看到的網站</a><a href="../">看其他示範網站</a></p></footer>
+<div class="toast" role="status"></div>
+<dialog class="dlg sheet" aria-label="預約內容"></dialog>
+<script src="content.js?v=1862c71a"></script>
+<script type="module" src="js/admin.js?v=1862c71a"></script>
+</body>
+</html>

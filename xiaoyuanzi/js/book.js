@@ -1,11 +1,10 @@
 /* 填資料送出、我的預約：按下去才用到。飼主姓名和電話只留在畫面上，不存檔、不送出。 */
-import { day, nights } from './stay.js?v=2ba07d93';
-import { calendar } from './cal.js?v=2ba07d93';
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-export const STATE = { wait: '等店家確認', ok: '確認了', in: '住宿中', out: '回家了', cancel: '取消了', refuse: '沒有空房' };
+import { day, nights } from './stay.js?v=1862c71a';
+import { calendar } from './cal.js?v=1862c71a';
+export const STATE = { wait: '等店家確認', ok: '確認了', in: '住宿中', out: '回家了', cancel: '取消了', refuse: '這次沒辦法收' };
 const RULE = { pet: [v => v.trim().length > 0, '請填牠的名字'], owner: [v => v.trim().length > 1, '請填你的名字，至少兩個字'], phone: [v => /^09\d{8}$/.test(v.replace(/[-\s]/g, '')), '手機要 09 開頭，共 10 碼'], vac: [v => v, '疫苗要在一年內才能入住'] };
 
-export function createBook({ Y, stay, pick, money, form, mine, changed, repaint }) {
+export function createBook({ Y, stay, photo, esc, pick, money, form, mine, changed, repaint }) {
   const f = { ...Y.demo, vac: false }; let done = null, moving = '', to = null, busy = false, guard = false;
   const what = b => `${Y.size[b.size][0]}${b.count > 1 ? '兩隻' : ''}，${Y.room[b.room].name}`, span = b => `${day(b.from)} 到 ${day(b.to)}，${nights(b.from, b.to)} 晚`;
   const field = (k, name, more = '') => `<div class="fld"><label for="f-${k}">${name}</label><input id="f-${k}" name="${k}" value="${esc(f[k])}" autocomplete="off" aria-describedby="e-${k}" ${more}><p class="err" id="e-${k}" role="alert"></p></div>`;
@@ -19,7 +18,7 @@ export function createBook({ Y, stay, pick, money, form, mine, changed, repaint 
     open(form); form.querySelector('h2').focus();
   }
   function thanks() {
-    const b = done; form.innerHTML = `${X}<div class="end"><h2 tabindex="-1">收到預約了</h2><p class="no">${b.no}</p><p>${b.pet ? `<b>${esc(b.pet)}</b>，` : ''}${what(b)}<br>${span(b)}</p><div class="sums">${sums(b)}</div><p>店家確認後就算訂好了，入住那天早上十點以後送來就可以。</p><button type="button" class="btn" data-do="list">看我的預約</button><button type="button" class="btn alt x2">回到網站</button><p class="tiny">這是示範網站，不會真的收到預約，也沒有任何交易。</p></div>`;
+    const b = done; form.innerHTML = `${X}<div class="end"><h2 tabindex="-1">收到預約了</h2><p class="no">${b.no}</p><p>${b.pet ? `<b>${esc(b.pet)}</b>，` : ''}${what(b)}<br>${span(b)}</p><div class="sums">${sums(b)}</div><p>店家確認後就算訂好了，入住那天早上十點以後送來就可以。</p><button type="button" class="btn" data-do="list">看我的預約</button><button type="button" class="btn alt x2">回到網站</button><p class="tiny">這是示範網站，不會真的收到預約，也沒有任何交易。想看店家怎麼確認，<a href="admin.html">打開店家端</a>。</p></div>`;
     form.scrollTop = 0; form.querySelector('h2').focus();
   }
   form.addEventListener('input', e => { const { name, type, value, checked } = e.target; if (!(name in f)) return; f[name] = type === 'checkbox' ? checked : value; if (RULE[name]?.[0](f[name])) { e.target.removeAttribute('aria-invalid'); form.querySelector(`#e-${name}`).textContent = ''; } });
@@ -32,11 +31,12 @@ export function createBook({ Y, stay, pick, money, form, mine, changed, repaint 
   });
 
   /* 我的預約 */
-  const album = b => b.state === 'in' ? `<p class="today"><b>今天的聯絡簿</b>${b.pet ? esc(b.pet) : '牠'}早餐吃光了，散步兩次，在樹下跟別的朋友玩。晚上八點前會再拍照片給你。</p>` : '';
+  const page = ([d, g]) => `<p><b>${d === stay.today ? '今天' : day(d)}的聯絡簿</b>吃飯：${esc(g.eat)}<br>${g.walk ? `散步：${+g.walk} 次<br>` : ''}玩什麼：${esc(g.play)}</p>${g.word ? `<p>${esc(g.word)}</p>` : ''}${Y.album.some(a => a.img === g.img) ? photo(g.img, '500px', '') : ''}`;
+  const album = b => { const l = Object.entries(b.log || {}).sort().reverse(); return l.length ? `<div class="today">${l.map(page).join('')}</div>` : b.state === 'in' ? '<div class="today"><p><b>今天的聯絡簿</b>還沒寫。店家寫好，這裡就看得到。</p></div>' : ''; };
   const acts = b => { const n = { wait: '店家確認', ok: '入住', in: '接回家' }[b.state]; return `<div class="acts">${n ? `<button type="button" class="btn small" data-do="next">示範：${n}</button>` : ''}${stay.early(b) ? '<button type="button" class="link" data-do="move">改日期</button><button type="button" class="link" data-do="cancel">取消預約</button>' : ''}</div>`; };
   function draw(focus) {
-    const l = stay.list.slice().reverse(), top = mine.scrollTop; to = null;
-    mine.innerHTML = `${X}<h2 tabindex="-1">我的預約</h2>${l.length ? l.map(b => `<article data-no="${b.no}"><div class="hd"><b>${b.pet ? esc(b.pet) : b.no}</b><span class="state ${b.state}">${STATE[b.state]}</span></div><p>${span(b)}<br>${what(b)}，${money(b.price)}<br>編號 ${b.no}</p>${album(b)}${moving === b.no ? `<div class="mv"><p><b>改成哪幾天？</b>房間一樣是${Y.room[b.room].name}。</p><div class="cal"></div><p class="err" role="alert"></p><button type="button" class="btn small" data-do="save" disabled>改成這幾天</button><button type="button" class="link" data-do="stop">先不改</button></div>` : acts(b)}</article>`).join('') + '<p class="tiny">預約只存在這台裝置的瀏覽器裡，都是示範。</p>' : '<p>還沒有預約。選好日子送出後，就會出現在這裡。</p><button type="button" class="btn x2">去看空房</button>'}`;
+    const l = stay.mine.reverse(), top = mine.scrollTop; to = null;
+    mine.innerHTML = `${X}<h2 tabindex="-1">我的預約</h2>${l.length ? l.map(b => `<article data-no="${b.no}"><div class="hd"><b>${b.pet ? esc(b.pet) : b.no}</b><span class="state ${b.state}">${STATE[b.state]}</span></div><p>${span(b)}<br>${what(b)}，${money(b.price)}<br>編號 ${b.no}</p>${album(b)}${moving === b.no ? `<div class="mv"><p><b>改成哪幾天？</b>房間一樣是${Y.room[b.room].name}。</p><div class="cal"></div><p class="err" role="alert"></p><button type="button" class="btn small" data-do="save" disabled>改成這幾天</button><button type="button" class="link" data-do="stop">先不改</button></div>` : acts(b)}</article>`).join('') + '<p class="tiny">預約只存在這台裝置的瀏覽器裡，都是示範。<a href="admin.html">到店家端看這些預約</a></p>' : '<p>還沒有預約。選好日子送出後，就會出現在這裡。</p><button type="button" class="btn x2">去看空房</button>'}`;
     mine.scrollTop = top;
     if (moving) { const b = stay.find(moving), el = mine.querySelector('.mv'); calendar(el.querySelector('.cal'), stay, { size: b.size, skip: b.no, change(a, z) { to = a && z ? [a, z] : null; const ok = to && stay.open(b.room, a, z, b.no); el.querySelector('.err').textContent = to && !ok ? `${Y.room[b.room].name}這幾天滿了，換幾天試試` : ''; const s = el.querySelector('[data-do=save]'); s.disabled = !ok; s.textContent = ok ? `改成這幾天，${money(stay.price({ ...b, from: a, to: z }).total)}` : '改成這幾天'; } }); }
     if (focus) (mine.querySelector(`[data-no="${focus}"] button:not(:disabled)`) || mine.querySelector('h2')).focus({ preventScroll: true });

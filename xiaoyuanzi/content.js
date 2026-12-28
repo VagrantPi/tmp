@@ -16,7 +16,7 @@ window.YARD = {
   long: { nights: 7, off: 0.9 }, // 住滿幾晚，房價打幾折
   // 連假每晚加價
   holiday: { add: 200, days: [['2026-12-31', '2027-01-02', '元旦連假'], ['2027-02-04', '2027-02-10', '春節'], ['2027-02-27', '2027-02-28', '228 連假'], ['2027-04-03', '2027-04-05', '清明連假'], ['2027-06-09', '2027-06-09', '端午節'], ['2027-09-15', '2027-09-15', '中秋節']] },
-  ahead: 120, max: 30, // 最遠可以訂幾天後、一次最多住幾晚
+  months: 3, // 從今天起最遠可以訂到幾個月後，一次最久也是住這麼久
   demo: { owner: '王小明', phone: '0900000000', pet: '豆漿', note: '怕打雷，睡覺要有小毯子' },
 };
 /* 今天住在這裡的：img 是 photos/ 裡去背照片的名稱，h 是在畫面上的高度比例，d 是 [幾天前入住, 幾天後離開] */
@@ -27,16 +27,16 @@ window.YARD.guests = [
   { name: '小虎斑', kind: '美國短毛貓，6 個月', img: 'cat', h: .66, d: [3, 4], eat: '罐頭吃光，乾乾剩一半', walk: 0, play: '看窗外的鳥看了一下午', word: '住三樓的窗邊，今天第一次自己跳下來找我們。' },
   { name: '捲捲', kind: '貴賓，2 歲', img: 'poodle', h: .84, d: [4, 2], eat: '兩餐都吃光', walk: 3, play: '追泡泡追了二十分鐘', word: '毛有梳過，耳朵也看了，乾乾淨淨。' },
 ];
-/* 聯絡簿：每天幾張照片，day 是幾天前 */
+/* 聯絡簿：每天幾張照片，day 是幾天前；cat 是貓的照片，店家寫貓的聯絡簿時才會列出來 */
 window.YARD.album = [
   { day: 0, img: 'french', time: '早上九點', say: '黑皮第一個衝出來，先跟每個人打招呼。' },
-  { day: 0, img: 'kitten', time: '下午兩點', say: '小貓也出來曬太陽，坐在花裡不肯走。' },
+  { day: 0, img: 'kitten', cat: true, time: '下午兩點', say: '小貓也出來曬太陽，坐在花裡不肯走。' },
   { day: 0, img: 'nap', time: '下午四點', say: '玩累了，叫都叫不醒。' },
   { day: 1, img: 'disc', time: '早上十點', say: '饅頭接到飛盤，十次有八次。' },
   { day: 1, img: 'three', time: '下午三點', say: '三隻排好拍照，只排了五秒。' },
-  { day: 1, img: 'catnap', time: '晚上七點', say: '晚餐吃完，馬上找到最軟的那張毯子。' },
+  { day: 1, img: 'catnap', cat: true, time: '晚上七點', say: '晚餐吃完，馬上找到最軟的那張毯子。' },
   { day: 2, img: 'rest', time: '早上十一點', say: '下雨天，大家都在走廊看雨。' },
-  { day: 2, img: 'sun', time: '下午兩點', say: '雨停了，牠是第一個出來的。' },
+  { day: 2, img: 'sun', cat: true, time: '下午兩點', say: '雨停了，牠是第一個出來的。' },
   { day: 2, img: 'bed', time: '晚上九點', say: '兩隻本來各睡各的，半夜又睡在一起。' },
 ];
 window.YARD.credit = [ // [說明, 網址]
@@ -45,6 +45,7 @@ window.YARD.credit = [ // [說明, 網址]
   ['短毛貓（CC0）', 'https://www.rawpixel.com/image/5915571/image-public-domain-cat-cute'], ['花裡的小貓（CC0）', 'https://www.rawpixel.com/image/3337897/free-photo-image-cat-abyssinian-animal'], ['毯子上的貓（CC0）', 'https://www.rawpixel.com/image/3286561/free-photo-image-cat-blanket-public-domain'], ['曬太陽的貓（CC0）', 'https://www.rawpixel.com/image/5908451/photo-image-public-domain-cat-cute'], ['一起睡的狗（CC0）', 'https://www.rawpixel.com/image/5937050/free-public-domain-cc0-photo'],
 ];
 window.YARD.faq = [
+  ['最久可以住多久？', '最多三個月。從今天起三個月內的日子都可以訂，想住更久，請打電話跟我們討論。'],
   ['第一次來要準備什麼？', '一年內的疫苗證明、平常吃的飼料，還有一件有你味道的衣服或小毯子。'],
   ['幾點可以送來、幾點要接走？', '早上十點到晚上七點都可以。離開那天晚上七點前接走，不多收錢。'],
   ['牠怕生、會吠，可以住嗎？', '可以。第一次來建議先住一晚試試，我們會先讓牠自己待著，再慢慢認識其他狗。'],

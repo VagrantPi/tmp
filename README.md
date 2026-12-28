@@ -4,7 +4,7 @@
 
 | 資料夾 | 內容 |
 |---|---|
-| `xiaoyuanzi/` | 小院子寵物旅館，線上預約：月曆選日期、房況、連假加價與長住折扣、改期取消、聯絡簿（免費可商用照片）。日期、房況與計價在 `js/stay.js`，換店家先改 `content.js` 和 `photos/`；推送前跑 `python3 xiaoyuanzi/tools/version.py`，測試：`node --test xiaoyuanzi/test/*.mjs` |
+| `xiaoyuanzi/` | 小院子寵物旅館，線上預約：月曆選日期、房況、連假加價與長住折扣、改期取消、聯絡簿，最久可訂三個月＋店家端（`admin.html`：今天來走、房間排程、預約與收款、客人、報表、價格與停收，同一個瀏覽器內同步）（免費可商用照片）。日期、房況與計價在 `js/stay.js`，換店家先改 `content.js` 和 `photos/`；推送前跑 `python3 xiaoyuanzi/tools/version.py`，測試：`node --test xiaoyuanzi/test/*.mjs` |
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |
 | `xiangkou/` | 巷口，自有品牌服飾店：分類、換色、庫存、購物袋、模擬結帳（超商／宅配、六種付款、折扣碼、發票）、訂單進度與退換（免費可商用照片、GSAP）。結帳在 `js/checkout.js`，接真的金流時從這裡換；換品牌先改 `content.js` 和 `photos/`，照片裁切與圖案合成在 `tools/photos.py`；推送前跑 `python3 xiangkou/tools/version.py`，測試：`node --test xiangkou/test/*.mjs` |
 | `dingbo/` | 丁伯牛肉麵，小吃店形象頁＋菜單＋點餐＋模擬結帳＋店家端（`kitchen.html`：叫號、快速點餐、桌況收款、報表關帳、賣完開關、桌號 QR Code，同一個瀏覽器內同步）（免費可商用照片、GSAP）。換店家先改 `content.js`，推送前跑 `python3 dingbo/tools/version.py`，測試：`node --test dingbo/test/*.mjs` |

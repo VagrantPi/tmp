@@ -1,6 +1,6 @@
 /* 填資料送出、我的預約：按下去才用到。飼主姓名和電話只留在畫面上，不存檔、不送出。 */
-import { day, nights } from './stay.js?v=446a5986';
-import { calendar } from './cal.js?v=446a5986';
+import { day, nights } from './stay.js?v=2ba07d93';
+import { calendar } from './cal.js?v=2ba07d93';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const STATE = { wait: '等店家確認', ok: '確認了', in: '住宿中', out: '回家了', cancel: '取消了', refuse: '沒有空房' };
 const RULE = { pet: [v => v.trim().length > 0, '請填牠的名字'], owner: [v => v.trim().length > 1, '請填你的名字，至少兩個字'], phone: [v => /^09\d{8}$/.test(v.replace(/[-\s]/g, '')), '手機要 09 開頭，共 10 碼'], vac: [v => v, '疫苗要在一年內才能入住'] };

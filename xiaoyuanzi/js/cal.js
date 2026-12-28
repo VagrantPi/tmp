@@ -1,5 +1,5 @@
 /* 選入住和離開日的月曆：預約和改日期共用。 */
-import { day, month, nextMonth, nights, plus } from './stay.js?v=446a5986';
+import { day, month, nextMonth, nights, plus } from './stay.js?v=2ba07d93';
 export function calendar(el, stay, { size, from = '', to = '', skip, months = 1, change }) {
   let ym = (from || stay.today).slice(0, 7); const first = stay.today.slice(0, 7), last = () => nextMonth(stay.last().slice(0, 7), 1 - months);
   const cell = d => {

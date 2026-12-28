@@ -1,6 +1,6 @@
-import { TINY } from './tiny.js?v=446a5986';
-import { Stay, day, nights, plus } from './stay.js?v=446a5986';
-import { calendar } from './cal.js?v=446a5986';
+import { TINY } from './tiny.js?v=2ba07d93';
+import { Stay, day, nights, plus } from './stay.js?v=2ba07d93';
+import { calendar } from './cal.js?v=2ba07d93';
 const Y = window.YARD, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let box; try { box = localStorage; box.getItem('x'); } catch { box = { getItem: () => null, setItem() {} }; }
 const stay = new Stay(Y, box), money = n => (n < 0 ? '−' : '') + 'NT$' + Math.abs(n).toLocaleString('en-US'), V = new URL(import.meta.url).search;
@@ -10,18 +10,14 @@ const photo = (n, sizes, extra = 'loading="lazy"') => `<picture><source type="im
 /* 今天住在這裡的：站在矮牆後面，點哪一隻就看牠的聯絡簿 */
 const crew = $('.crew'), note = $('.note');
 crew.innerHTML = Y.guests.map((g, i) => `<button type="button" style="--h:${g.h}" aria-pressed="false" aria-label="看${g.name}今天的聯絡簿" data-i="${i}">${cut(g)}<b>${g.name}</b></button>`).join('');
-function meet(i, say = true) {
+function meet(i) {
   const g = Y.guests[i], t = stay.today; $$('button', crew).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   note.innerHTML = `<p class="who"><b>${g.name}</b>${g.kind}<br>${g.d[0] ? `${day(plus(t, -g.d[0]))}來的` : '今天剛來'}，${day(plus(t, g.d[1]))}回家</p><dl><div><dt>吃飯</dt><dd>${g.eat}</dd></div><div><dt>散步</dt><dd>${g.walk ? g.walk + ' 次' : '貓不用散步'}</dd></div><div><dt>玩什麼</dt><dd>${g.play}</dd></div></dl><p class="word">${g.word}</p>`;
-  if (say && !calm && window.gsap) gsap.fromTo($$('button', crew)[i].querySelector('img'), { y: 0 }, { y: -26, duration: .16, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' });
 }
 crew.addEventListener('click', e => { const b = e.target.closest('button'); if (b) meet(+b.dataset.i); });
-meet(0, false);
-/* 進站動畫：依序探頭一次。照片和 GSAP 都到了才跑，太慢就直接顯示 */
-if (!calm) {
-  const pics = Promise.all($$('img', crew).map(i => i.decode().catch(() => {}))), g = new Promise(r => { const t = setInterval(() => { if (window.gsap) { clearInterval(t); r(true); } }, 40); setTimeout(() => { clearInterval(t); r(false); }, 1500); });
-  Promise.race([Promise.all([pics, g]).then(([, ok]) => ok), new Promise(r => setTimeout(r, 1500, false))]).then(ok => { if (ok && scrollY < 200) gsap.from($$('img', crew), { yPercent: 100, duration: .5, ease: 'back.out(1.5)', stagger: .09, clearProps: 'transform' }); });
-}
+meet(0);
+/* 照片到了才從牆後站起來，每隻只動一次 */
+$$('img', crew).forEach((im, i) => im.decode().catch(() => {}).then(() => setTimeout(() => im.classList.add('up'), calm ? 0 : i * 70)));
 
 /* 預約：一塊做完，價錢跟著變 */
 const pick = { size: 's', count: 1, room: '', from: '', to: '', extra: [] }, steps = $('.steps'), sum = $('.sum'), dock = $('.dock'), wide = matchMedia('(min-width:1200px)');
@@ -56,7 +52,7 @@ $('.credit').innerHTML = `<p>狗的照片大多來自 <a href="https://www.shopi
 
 /* 填資料、我的預約：用到才載入，失敗下次再試 */
 let mod = null; const ctx = { Y, stay, pick, money, form: $('.form'), mine: $('.mine'), changed() { cal.clear(); pick.from = pick.to = ''; paint(); }, repaint() { cal.draw(); paint(); } };
-const load = () => mod ||= import('./book.js?v=446a5986').then(m => m.createBook(ctx)).catch(e => { mod = null; throw e; });
+const load = () => mod ||= import('./book.js?v=2ba07d93').then(m => m.createBook(ctx)).catch(e => { mod = null; throw e; });
 document.addEventListener('click', async e => {
   const b = e.target.closest('.go, .mybtn'); if (!b || b.closest('dialog')) return; const was = b.textContent;
   try { const m = await load(); b.matches('.go') ? m.fill() : m.list(); } catch { b.textContent = '沒載入，再按一次'; setTimeout(() => { b.textContent = was; }, 2500); }

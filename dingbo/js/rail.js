@@ -1,9 +1,10 @@
 /* 桌邊：手機往下捲時，把桌上的每一盤排成一列。盤子越多疊得越密，不會變高。 */
+import { photo } from './photo.js?v=c98bc9bc';
 const SIZE = 52, GAP = 46;
 export class Rail {
   constructor(root, calm) { this.root = root; this.calm = calm; this.on = []; }
   add(item, quiet) {
-    const node = document.createElement('img'); node.src = `photos/${item.id}.webp`; node.alt = ''; node.width = node.height = SIZE;
+    const node = photo(item.id); node.width = node.height = SIZE;
     this.root.append(node); this.on.push({ node, id: item.id }); this.lay(quiet, node);
     const x = this.x(this.on.length - 1);
     if (quiet || this.calm) gsap.set(node, { x }); else gsap.fromTo(node, { x: this.root.clientWidth + 30, rotation: 150 }, { x, rotation: 0, duration: .5, ease: 'power3.out' });

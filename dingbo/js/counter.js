@@ -1,5 +1,5 @@
 /* 櫃檯快速點餐，也用來改單。沒有照片和動畫，點一下就加一份。 */
-import { Cart } from './order.js?v=228dcb29';
+import { Cart } from './order.js?v=c98bc9bc';
 export function createCounter(root, ctx) {
   const { shop, orders, state } = ctx, cart = new Cart(shop, null, state); let edit = null, table = 0, party = null, tip = '';
   const price = id => edit?.items.find(l => l.id === id)?.price ?? cart.items.get(id).price, total = () => [...cart.lines].reduce((n, [id, l]) => n + l.qty * price(id), 0);

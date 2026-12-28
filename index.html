@@ -18,6 +18,7 @@ p{text-wrap:balance}
 header p{max-width:24em}
 ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr))}
 li a{display:grid;grid-template-rows:1fr auto;height:100%;color:var(--ink);background:var(--bg);text-decoration:none}
+li picture{display:contents}
 li img{display:block;width:100%;height:auto;aspect-ratio:16/10;max-height:74vh;object-fit:cover;object-position:50% 0}
 .info{padding:26px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:6px 40px;align-items:baseline}
 h2{font-weight:900;font-size:clamp(26px,3vw,42px);line-height:1.2}
@@ -31,34 +32,34 @@ footer{padding:36px var(--pad) 48px;font-size:15px}
 <header><h1>示範網站</h1><p>每一個都能實際操作。店家、地址、價格與內容全部虛構。</p></header>
 <main>
   <ul>
-    <!-- 新增網站：把網站放進新資料夾、封面放進 covers/，再複製這一段 <li> 修改 -->
+    <!-- 新增網站：把網站放進新資料夾、封面放進 covers/，再複製這一段 <li> 修改（封面用一般的 img 標籤指到 covers/ 裡的 webp 就好，寫法見 README），最後跑 python3 tools/covers.py -->
     <li style="--bg:#123A30;--ink:#fff">
       <a href="ade/">
-        <img src="covers/ade.webp" width="1440" height="900" alt="阿德浴室翻修首頁：左邊是墨綠磚、木紋地板和浴缸的浴室，右邊可以選磁磚，下面是大概的價錢">
+        <picture><source type="image/avif" srcset="covers/ade-720.avif 720w,covers/ade-1080.avif 1080w,covers/ade-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/ade.webp" width="1440" height="900" decoding="async" fetchpriority="high" style="background:url(data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAgCdASoQAAoAA4BaJYgCdAYvXwTA+sVkMk/gAAD+0PbPcshv0pgrV4tY3wLcKZaELO2RskssAViY9W4YW+CTprxeIggMYSpz1x+PR7g62UNFyErUDmYuEH431EhJVhxlTfAJAAA=) 50% 0/cover" alt="阿德浴室翻修首頁：左邊是墨綠磚、木紋地板和浴缸的浴室，右邊可以選磁磚，下面是大概的價錢"></picture>
         <div class="info"><h2>阿德浴室翻修</h2><p>自己配磁磚、浴缸和洗手台，馬上看到樣子和價錢，再約丈量、看報價、查施工進度。</p><span class="go">打開網站</span></div>
       </a>
     </li>
     <li style="--bg:#A9DCFF;--ink:#14264D">
       <a href="xiaoyuanzi/">
-        <img src="covers/xiaoyuanzi.webp" width="1440" height="900" alt="小院子寵物旅館首頁：四隻狗和一隻貓從黃色矮牆後面探出頭，下面是今天的聯絡簿">
+        <picture><source type="image/avif" srcset="covers/xiaoyuanzi-720.avif 720w,covers/xiaoyuanzi-1080.avif 1080w,covers/xiaoyuanzi-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/xiaoyuanzi.webp" width="1440" height="900" decoding="async" loading="lazy" style="background:url(data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwAgCdASoQAAoAA4BaJbACdGuAAs8VcpqWQAD+1cbFwI3OO8WMjv+6zksP5MkepFSc9G8pPSZLCgG7uNGcwVxx7eDi3rYnrZwNGbcSx1tcfR+LaY7MUn2tAAAAAA==) 50% 0/cover" alt="小院子寵物旅館首頁：四隻狗和一隻貓從黃色矮牆後面探出頭，下面是今天的聯絡簿"></picture>
         <div class="info"><h2>小院子寵物旅館</h2><p>看今天住了誰、過得好不好，再選日期訂房。價格馬上算好，用模擬的行動支付付完就訂好。另有店家端。</p><span class="go">打開網站</span></div>
       </a>
     </li>
     <li style="--bg:#F6C3CB;--ink:#5A1728">
       <a href="mochi/">
-        <img src="covers/mochi.webp" width="1440" height="900" alt="咚咚糬首頁：一顆白麻糬把巨大的店名擠開">
+        <picture><source type="image/avif" srcset="covers/mochi-720.avif 720w,covers/mochi-1080.avif 1080w,covers/mochi-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/mochi.webp" width="1440" height="900" decoding="async" loading="lazy" style="background:url(data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABQAgCdASoQAAoAA4BaJZACdAYoB2XBgwLOygAA/mFRymWDO62X12+m7A7JfZ8OlImzfQavOXCYXgXstiA8B25ZY4QVR3HkTg+UOpJaMCMzc5nmI3/I53pUYAAAAA==) 50% 0/cover" alt="咚咚糬首頁：一顆白麻糬把巨大的店名擠開"></picture>
         <div class="info"><h2>咚咚糬</h2><p>麻糬老店的一頁式形象網站。拉拉看那顆麻糬。</p><span class="go">打開網站</span></div>
       </a>
     </li>
     <li style="--bg:#B9A5FF;--ink:#07432C">
       <a href="xiangkou/">
-        <img src="covers/xiangkou.webp" width="1440" height="900" alt="巷口首頁：T 恤、外套、牛仔褲和白襯衫的照片，下面各有一塊顏色，寫著價格、顏色和尺寸">
+        <picture><source type="image/avif" srcset="covers/xiangkou-720.avif 720w,covers/xiangkou-1080.avif 1080w,covers/xiangkou-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/xiangkou.webp" width="1440" height="900" decoding="async" loading="lazy" style="background:url(data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwAgCdASoQAAoAA4BaJZACdAEYG3/P/O+HwAD+1z+KFyW1RotgMn+fP2zCTZKByxjGTYNsrWR2ijh4802PqOpkvKoXCjQFWfngZbCi10Lb24E+ZVzvxKnunZSl6j/fdFkkFeqniW157EodaK16hJdVWCIAAA==) 50% 0/cover" alt="巷口首頁：T 恤、外套、牛仔褲和白襯衫的照片，下面各有一塊顏色，寫著價格、顏色和尺寸"></picture>
         <div class="info"><h2>巷口</h2><p>自有品牌服飾店。十二件衣服都有真實照片，點顏色就換那一件，還能走完整個模擬結帳、查訂單進度。</p><span class="go">打開網站</span></div>
       </a>
     </li>
     <li style="--bg:#FFD93B;--ink:#1D3FBB">
       <a href="dingbo/">
-        <img src="covers/dingbo.webp" width="1440" height="900" alt="丁伯牛肉麵首頁：左邊藍色桌面擺著牛肉麵和小菜，右邊是附照片、用紅筆畫正字的黃色點菜單">
+        <picture><source type="image/avif" srcset="covers/dingbo-720.avif 720w,covers/dingbo-1080.avif 1080w,covers/dingbo-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/dingbo.webp" width="1440" height="900" decoding="async" loading="lazy" style="background:url(data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwAgCdASoQAAoAA4BaJbACdAYulgY6NITICAD+zOVCVjzhxsKv02aL06XaH7volgsvUp6lfOTSV8jXc9/LFFgYowBJFKBD3bpfaYPiQ0Hl83wmcP7vXcL+i7jIrei0DqzoKrKxBorF5n6L5mV1P/Jvtg0+rRgXxYDqkx0FjdUeAA==) 50% 0/cover" alt="丁伯牛肉麵首頁：左邊藍色桌面擺著牛肉麵和小菜，右邊是附照片、用紅筆畫正字的黃色點菜單"></picture>
         <div class="info"><h2>丁伯牛肉麵</h2><p>小吃店的點餐、模擬結帳和店家叫號。點一下畫一筆，菜就上桌。</p><span class="go">打開網站</span></div>
       </a>
     </li>

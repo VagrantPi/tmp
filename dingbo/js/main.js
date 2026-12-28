@@ -1,4 +1,4 @@
-import { SHOP } from '../content.js?v=228dcb29'; import { Cart, Orders, sameDay } from './order.js?v=228dcb29'; import { Table } from './table.js?v=228dcb29'; import { createTill } from './pay.js?v=228dcb29'; import { Rail } from './rail.js?v=228dcb29'; import { ShopState } from './shopstate.js?v=228dcb29';
+import { SHOP } from '../content.js?v=c98bc9bc'; import { Cart, Orders, sameDay } from './order.js?v=c98bc9bc'; import { Table } from './table.js?v=c98bc9bc'; import { createTill } from './pay.js?v=c98bc9bc'; import { photo, src, toWebp, tiny } from './photo.js?v=c98bc9bc'; import { Rail } from './rail.js?v=c98bc9bc'; import { ShopState } from './shopstate.js?v=c98bc9bc';
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let store = null; try { store = localStorage; } catch { /* 不給存就只留在這一頁 */ }
 /* 這支手機是誰。示範共桌時用 ?new 開的分頁算另一位客人，單子和購物車跟原本的分開 */
@@ -16,16 +16,18 @@ if (was && q !== null && +q !== was.table && !(was.moved?.by === 'shop' && was.f
 
 /* 正字五筆，每筆都有一點手寫的歪 */
 const ZHENG = ['M5 7.5C14 6 25 7 35 5.5', 'M20.5 7C19.5 15 20.5 24 20 34', 'M21 19.5C26 19 30 19.5 33 18', 'M9.5 17C10 23 9 29 10 34', 'M2.5 35.5C13 34 27 35 38 33.5'];
-const photo = (i, big) => `photos/${i.id}${big ? '-l' : ''}.webp`;
 const row = (i, n, out = state.out(i.id)) => `<li class="row${out ? ' out' : ''}" data-id="${i.id}">
   <button type="button" class="add"${out ? ' disabled' : ''} aria-label="${i.name}，${i.price} 元${out ? '，今天賣完了' : '，加一份'}"></button>
-  <img class="photo" src="${photo(i)}" alt="" width="420" height="420" decoding="async"${n > 2 ? ' loading="lazy"' : ''}>
+  <img class="photo" ${n > 3 ? 'loading="lazy"' : 'fetchpriority="high"'} src="${src(i.id)}" alt="" width="480" height="480" decoding="async" style="background-image:${tiny(i.id)}">
   <button type="button" class="zoom" aria-label="看${i.name}的大圖和說明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13ZM15.5 15.5L21 21"/></svg></button>
   ${i.spicy ? '<button type="button" class="hot" aria-pressed="false" aria-label="' + i.name + '加辣" disabled>辣<svg viewBox="0 0 44 44" aria-hidden="true"><path pathLength="1" d="M31 7C18 1 4 11 5 24C6 38 24 43 34 34C44 25 39 9 25 6"/></svg></button>' : ''}
   <span class="name">${i.name}</span><span class="price">${i.price} 元</span>
   <span class="tally">${out ? '今天賣完了' : ''}</span>
   ${out ? '' : `<button type="button" class="less" aria-label="${i.name}，擦掉一份" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19"/></svg></button>`}
 </li>`;
+/* 照片到了就拿掉模糊預覽，不然會從去背的邊緣透出來 */
+const menu = $('.menu'), got = e => { if (e.target.matches('.photo')) e.target.style.backgroundImage = 'none'; };
+menu.addEventListener('load', got, true); menu.addEventListener('error', e => { if (e.target.matches('.photo') && /\.avif$/.test(e.target.src)) toWebp(e.target); }, true);
 let nth = 0; $('.menu').innerHTML = SHOP.menu.map(g => `<section><h3>${g.group}</h3><ul>${g.items.map(i => row(i, nth++)).join('')}</ul></section>`).join('');
 $('#where').innerHTML = '<option value="0">外帶</option>' + Array.from({ length: SHOP.tables }, (_, i) => `<option value="${i + 1}">${i + 1} 號桌</option>`).join('');
 $('#where').value = cart.table; $('#where').onchange = e => { const t = +e.target.value, o = here(); if (o && t && t !== o.table) { e.target.value = cart.table; swap(o, t); } else cart.setTable(t); };
@@ -129,7 +131,7 @@ addEventListener('resize', () => { peek(false); table.resize(); rail.lay(true); 
 /* 看大圖 */
 const box = $('.look'); function take() { const b = box.querySelector('.take'), out = state.out(seen.id); b.disabled = out; b.textContent = out ? '今天賣完了' : '加一份'; }
 function look(i) {
-  seen = i; box.querySelector('.plate').innerHTML = `<img src="${photo(i, true)}" alt="${i.name}" width="900" height="900" style="background:url(${photo(i)}) center/contain no-repeat">`; box.querySelector('h2').textContent = i.name; box.querySelector('.about').textContent = i.note; box.querySelector('.cost').textContent = `${i.price} 元`;
+  seen = i; const big = photo(i.id, { big: true, alt: i.name }); big.style.background = `url(${src(i.id)}) center/contain no-repeat`; box.querySelector('.plate').replaceChildren(big); box.querySelector('h2').textContent = i.name; box.querySelector('.about').textContent = i.note; box.querySelector('.cost').textContent = `${i.price} 元`;
   take(); box.showModal();
   if (!calm) gsap.fromTo(box.querySelector('.plate').firstChild, { rotation: -14, scale: .86 }, { rotation: 0, scale: 1, duration: .5, ease: 'power3.out' });
 }

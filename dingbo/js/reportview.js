@@ -1,5 +1,5 @@
 /* 報表與關帳 */
-import { summary, drawer, csv, ymd } from './report.js?v=228dcb29'; import { sample } from './sample.js?v=228dcb29'; import { net, sameDay, HOWS } from './order.js?v=228dcb29';
+import { summary, drawer, csv, ymd } from './report.js?v=c98bc9bc'; import { sample } from './sample.js?v=c98bc9bc'; import { net, sameDay, HOWS } from './order.js?v=c98bc9bc';
 export function createReport(root, ctx) {
   const { shop, orders, state, money } = ctx; let day = null, float = 3000, counted = '', mark = '';
   const days = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d.getTime(); }), label = (t, i) => i === 0 ? '今天' : i === 1 ? '昨天' : `${new Date(t).getMonth() + 1}/${new Date(t).getDate()}`;

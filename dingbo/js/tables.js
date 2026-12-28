@@ -1,5 +1,5 @@
 /* 桌況：每張桌子可以有好幾組客人，各自點餐、收錢、移動、離開 */
-import { net } from './order.js?v=228dcb29';
+import { net } from './order.js?v=c98bc9bc';
 export function createTables(root, ctx) {
   const { shop, orders } = ctx; let at = 1, undo = null; root.innerHTML = '<section class="floor"><h2 tabindex="-1">桌況</h2><div class="desks"></div></section><section class="bill"></section>';
   const $ = s => root.querySelector(s), owe = L => L.filter(o => !o.paid), sum = L => L.reduce((n, o) => n + net(o), 0), left = L => L.filter(o => o.state === 'cooking').flatMap(o => o.items).filter(l => !l.ok).length;

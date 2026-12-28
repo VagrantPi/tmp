@@ -1,9 +1,10 @@
 /* 桌面：把點的每一份菜排開，互相讓位。 */
+import { photo } from './photo.js?v=c98bc9bc';
 export class Table {
   constructor(root, calm) { this.root = root; this.calm = calm; this.on = []; this.seed = 0; }
   bounds() { const b = this.root.getBoundingClientRect(); return { w: b.width, h: b.height }; }
   add(item, quiet) {
-    const node = document.createElement('div'); node.className = 'dish'; this.seed++; node.innerHTML = `<img src="photos/${item.id}.webp" alt="" width="420" height="420">`; this.root.append(node);
+    const node = document.createElement('div'); node.className = 'dish'; this.seed++; node.append(photo(item.id)); this.root.append(node);
     const { w, h } = this.bounds(), i = this.on.length;
     const d = { node, item, seed: this.seed, x: w * (.5 + Math.cos(i * 2.4) * .22), y: h * (.72 + Math.sin(i * 2.4) * .12) }; this.on.push(d);
     this.settle();

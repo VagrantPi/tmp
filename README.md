@@ -4,6 +4,7 @@
 
 | 資料夾 | 內容 |
 |---|---|
+| `ade/` | 阿德浴室翻修，客製報價：135 種搭配即時換圖、估價明細、約丈量、報價同意與修改、施工進度、追加、報修（Blender 算圖）。估價在 `js/quote.js`，工程狀態在 `js/job.js`；換店家先改 `content.js`，浴室場景在 `tools/render/room.py`，算完用 `tools/pack.py` 壓圖；推送前跑 `python3 ade/tools/version.py`，測試：`node --test ade/test/*.mjs` |
 | `xiaoyuanzi/` | 小院子寵物旅館，線上預約：月曆選日期、房況、連假加價與長住折扣、改期取消、聯絡簿，最久可訂三個月；模擬 LINE Pay、街口支付、全支付（`js/pay.js`），付完就訂好，要特別照顧的才由店家確認＋店家端（`admin.html`：今天來走、房間排程、預約與收款、客人、報表、價格與停收，同一個瀏覽器內同步）（免費可商用照片）。日期、房況與計價在 `js/stay.js`，換店家先改 `content.js` 和 `photos/`；推送前跑 `python3 xiaoyuanzi/tools/version.py`，測試：`node --test xiaoyuanzi/test/*.mjs` |
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |
 | `xiangkou/` | 巷口，自有品牌服飾店：分類、換色、庫存、購物袋、模擬結帳（超商／宅配、六種付款、折扣碼、發票）、訂單進度與退換（免費可商用照片、GSAP）。結帳在 `js/checkout.js`，接真的金流時從這裡換；換品牌先改 `content.js` 和 `photos/`，照片裁切與圖案合成在 `tools/photos.py`；推送前跑 `python3 xiangkou/tools/version.py`，測試：`node --test xiangkou/test/*.mjs` |

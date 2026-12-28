@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>阿德浴室翻修｜先看樣子，再談價錢</title>
+<meta name="description" content="自己配磁磚、浴缸和洗手台，馬上看到浴室的樣子和大概價錢，再約丈量。（虛構示範網站）">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123a30">
+<script>
+/* 朋友傳來的網址可能是別種搭配，先抓對的那張圖 */
+(function(){var m=(new URLSearchParams(location.search).get('r')||'').match(/^(square|long|stone|green|dots)-(grey|wood|small)-(glass|tub|flat)-(white|wood|wall)$/),n=m?m[0]:'green-wood-tub-wood',l=document.createElement('link');
+l.rel='preload';l.as='image';l.type='image/avif';l.fetchPriority='high';l.imageSizes='(max-width:899px) 60vw, 66vw';l.imageSrcset='rooms/'+n+'-800.avif?v=3c87a6e3 800w, rooms/'+n+'-1440.avif?v=3c87a6e3 1440w';document.head.appendChild(l)})();
+</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bold.woff2?v=3c87a6e3">
+<link rel="modulepreload" href="content.js?v=3c87a6e3"><link rel="modulepreload" href="js/quote.js?v=3c87a6e3"><link rel="modulepreload" href="js/job.js?v=3c87a6e3">
+<link rel="stylesheet" href="style.css?v=3c87a6e3">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M0 0h19v19H0zM21 21h19v19H21zM0 21h19v19H0z" fill="#fff"/><path d="M21 0h19v19H21z" fill="#e8674a"/></svg>阿德浴室翻修</a>
+  <nav aria-label="主選單"><a href="#cost">價錢</a><a href="#days">施工</a><a href="#faq">常見問題</a></nav>
+  <button type="button" class="mine-btn">我的工程</button>
+</header>
+<main id="top">
+<section class="make" aria-label="配一間浴室">
+  <div class="view"><div class="pic"></div></div>
+  <div class="pick">
+    <h1>先看樣子，<br>再談價錢。</h1>
+    <p class="lead">點磁磚、浴缸和洗手台，畫面和價錢會一起變。</p>
+    <form class="parts"></form>
+  </div>
+</section>
+<div class="dock"><p class="cap" role="status"></p><p class="now"></p><a class="more" href="#cost">看明細</a><button type="button" class="btn go">約丈量</button></div>
+<section class="cost" id="cost"><h2>大概多少錢？</h2><div class="costgrid"><form class="ask"></form><div class="sheet" aria-live="off"></div></div></section>
+<section class="ba" aria-labelledby="h-ba"><h2 id="h-ba">同一間浴室，翻修前後</h2><p>左邊是翻修前，右邊是你剛剛配的那一間。拉中間的線來看。</p><div class="slide"></div></section>
+<section class="days" id="days"><h2>大約三週做完</h2><div class="daygrid"><ol class="steps"></ol><div class="stage"></div></div></section>
+<section class="care"><h2>保固幾年</h2><dl></dl><p>保固期間有問題，在「我的工程」按一下就能報修。</p></section>
+<section class="faq" id="faq"><h2>常見問題</h2><div class="qs"></div></section>
+<section class="visit"><div><h2>先約丈量，不用錢</h2><p>到你家看過、量過，才會給正式報價單。</p><button type="button" class="btn go">約丈量</button></div><dl><div><dt>營業時間</dt><dd>週一到週六，早上九點到下午六點</dd></div><div><dt>地址</dt><dd>示範市磁磚路 26 號</dd></div><div><dt>電話</dt><dd>00-0000-0000</dd></div></dl></section>
+</main>
+<footer><p>阿德浴室翻修是虛構的示範網站。價格、工期和保固都不是真的，不會收到預約，也不收集資料。</p><p>浴室畫面都是電腦算出來的，不是實際完工照片。字型是 <a href="https://github.com/IBM/plex">IBM Plex Sans TC</a>（SIL OFL 授權）。</p><p><a href="../">看其他示範網站</a></p></footer>
+<dialog class="dlg form" aria-label="約丈量"></dialog>
+<dialog class="dlg mine" aria-label="我的工程"></dialog>
+<script type="module" src="js/main.js?v=3c87a6e3"></script>
+</body>
+</html>

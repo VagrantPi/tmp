@@ -33,6 +33,12 @@ footer{padding:36px var(--pad) 48px;font-size:15px}
 <main>
   <ul>
     <!-- 新增網站：把網站放進新資料夾、封面放進 covers/，再複製這一段 <li> 修改（封面用一般的 img 標籤指到 covers/ 裡的 webp 就好，寫法見 README），最後跑 python3 tools/covers.py -->
+    <li style="--bg:#E3B27A;--ink:#3A2414">
+      <a href="amian/">
+        <picture><source type="image/avif" srcset="covers/amian-720.avif 720w,covers/amian-1080.avif 1080w,covers/amian-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/amian.webp" width="1440" height="900" decoding="async" fetchpriority="high" style="background:url(data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAoAA4BaJZQCdAEPSrLBU/oAAP7zrkYEuUXGumeARgNasLjnh2pt+NC+IgzpbuX5+FATHmsy24H4iG4XzB0YV5SNfUdZtMxVo+AyqvefwAAA) 50% 0/cover" alt="阿綿寢具的庫存頁：床包組照花色一疊疊放在木頭層板上，下面寫著還有幾件"></picture>
+        <div class="info"><h2>阿綿寢具</h2><p>寢具行的進銷存。匯入平台訂單，出貨就扣庫存，缺貨提醒補貨，報價、收款、退貨和毛利都在裡面。</p><span class="go">打開網站</span></div>
+      </a>
+    </li>
     <li style="--bg:#123A30;--ink:#fff">
       <a href="ade/">
         <picture><source type="image/avif" srcset="covers/ade-720.avif 720w,covers/ade-1080.avif 1080w,covers/ade-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/ade.webp" width="1440" height="900" decoding="async" fetchpriority="high" style="background:url(data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAgCdASoQAAoAA4BaJYgCdAYvXwTA+sVkMk/gAAD+0PbPcshv0pgrV4tY3wLcKZaELO2RskssAViY9W4YW+CTprxeIggMYSpz1x+PR7g62UNFyErUDmYuEH431EhJVhxlTfAJAAA=) 50% 0/cover" alt="阿德浴室翻修首頁：左邊是墨綠磚、木紋地板和浴缸的浴室，右邊可以選磁磚，下面是大概的價錢"></picture>
@@ -41,7 +47,7 @@ footer{padding:36px var(--pad) 48px;font-size:15px}
     </li>
     <li style="--bg:#A9DCFF;--ink:#14264D">
       <a href="xiaoyuanzi/">
-        <picture><source type="image/avif" srcset="covers/xiaoyuanzi-720.avif 720w,covers/xiaoyuanzi-1080.avif 1080w,covers/xiaoyuanzi-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/xiaoyuanzi.webp" width="1440" height="900" decoding="async" fetchpriority="high" style="background:url(data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwAgCdASoQAAoAA4BaJbACdGuAAs8VcpqWQAD+1cbFwI3OO8WMjv+6zksP5MkepFSc9G8pPSZLCgG7uNGcwVxx7eDi3rYnrZwNGbcSx1tcfR+LaY7MUn2tAAAAAA==) 50% 0/cover" alt="小院子寵物旅館首頁：四隻狗和一隻貓從黃色矮牆後面探出頭，下面是今天的聯絡簿"></picture>
+        <picture><source type="image/avif" srcset="covers/xiaoyuanzi-720.avif 720w,covers/xiaoyuanzi-1080.avif 1080w,covers/xiaoyuanzi-1440.avif 1440w" sizes="(min-width:1860px) 34vw,(min-width:1240px) 50vw,(min-width:900px) 100vw,60vw"><img src="covers/xiaoyuanzi.webp" width="1440" height="900" decoding="async" loading="lazy" style="background:url(data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwAgCdASoQAAoAA4BaJbACdGuAAs8VcpqWQAD+1cbFwI3OO8WMjv+6zksP5MkepFSc9G8pPSZLCgG7uNGcwVxx7eDi3rYnrZwNGbcSx1tcfR+LaY7MUn2tAAAAAA==) 50% 0/cover" alt="小院子寵物旅館首頁：四隻狗和一隻貓從黃色矮牆後面探出頭，下面是今天的聯絡簿"></picture>
         <div class="info"><h2>小院子寵物旅館</h2><p>看今天住了誰、過得好不好，再選日期訂房。價格馬上算好，用模擬的行動支付付完就訂好。另有店家端。</p><span class="go">打開網站</span></div>
       </a>
     </li>

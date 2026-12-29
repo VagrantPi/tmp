@@ -1,6 +1,6 @@
 /* 約丈量、我的工程：按下去才用到。姓名、電話、地址只留在畫面上，不存檔、不送出。 */
-import { quote, wan } from './quote.js?v=aa551e06';
-import { day } from './job.js?v=aa551e06';
+import { quote, wan } from './quote.js?v=c3984c5b';
+import { day } from './job.js?v=c3984c5b';
 const HALF = { am: '上午', pm: '下午' }, STATE = { visit: '等丈量', quote: '等你看報價', redo: '店家修改中', work: '施工中', done: '完工，等你看過', care: '保固中', cancel: '取消了' };
 const RULE = { slot: [v => !!v, '請選一個時間'], owner: [v => v.trim().length > 1, '請填名字，至少兩個字'], phone: [v => /^09\d{8}$/.test(v.replace(/[-\s]/g, '')), '手機要 09 開頭，共 10 碼'], place: [v => v.trim().length > 5, '請填地址，要到現場丈量'] };
 const X = '<button type="button" class="x" aria-label="關閉">✕</button>', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

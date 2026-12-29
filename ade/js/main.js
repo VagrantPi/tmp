@@ -1,6 +1,6 @@
-import { SHOP as S } from '../content.js?v=aa551e06';
-import { PARTS, diff, fromUrl, quote, room, toUrl, wan } from './quote.js?v=aa551e06';
-import { Jobs } from './job.js?v=aa551e06';
+import { SHOP as S } from '../content.js?v=c3984c5b';
+import { PARTS, diff, fromUrl, quote, room, toUrl, wan } from './quote.js?v=c3984c5b';
+import { Jobs } from './job.js?v=c3984c5b';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let box; try { box = localStorage; box.getItem('x'); } catch { box = { getItem: () => null, setItem() {} }; }
 const jobs = new Jobs(S, box), sel = fromUrl(S, location.search), V = new URL(import.meta.url).search;
@@ -84,11 +84,11 @@ after = () => { if (!close || last === room(sel)) return; last = room(sel); newe
 soon(slide, () => { close = true; $('.old', slide).innerHTML = pic('stage-old', '翻修前：粉紅色舊磁磚、米色馬桶和舊浴缸', WIDE); after(); });
 
 /* 施工：點哪一段，看那一段的樣子；最後一段就是你配的浴室 */
-const steps = $('.steps'), stage = $('.stage'), tell = $('.tell'); let at = 2, seen = false;
+const steps = $('.steps'), stage = $('.stage'), tell = $('.tell'), next = $('.next'); let at = 0, seen = false;
 export const stagePic = (k, s) => k === 'fit' ? room(s) : k === 'tile' ? `stage-tile-${s.wall}-${s.floor}` : `stage-${k}`;
 steps.innerHTML = S.steps.map(([, n, d, t], i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><b>${n}</b><span>${d} 天</span><small>${t}</small></button></li>`).join('');
-const go = i => { at = i; tell.textContent = S.steps[i][3]; $$('button', steps).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (seen) stage.innerHTML = pic(stagePic(S.steps[i][0], sel), `${S.steps[i][1]}階段的浴室`, '(max-width:899px) 60vw, 640px'); };
-steps.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seen = true; go(+b.dataset.i); } }); go(2); soon(stage, () => { seen = true; go(at); });
+const go = i => { at = i; tell.textContent = S.steps[i][3]; $$('button', steps).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); next.textContent = i < S.steps.length - 1 ? `下一步：${S.steps[i + 1][1]} ›` : '從頭再看一次'; if (seen) stage.firstChild.innerHTML = pic(stagePic(S.steps[i][0], sel), `${S.steps[i][1]}階段的浴室`, '(max-width:899px) 60vw, 640px'); };
+steps.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seen = true; go(+b.dataset.i); } }); go(0); next.addEventListener('click', () => { seen = true; go((at + 1) % S.steps.length); }); soon(stage, () => { seen = true; go(at); });
 { const old = after; after = () => { old(); if (at > 2) go(at); }; }
 
 $('.care dl').innerHTML = S.care.map(([n, y]) => `<div><dt>${n}</dt><dd><b>${y}</b> 年</dd></div>`).join('');
@@ -97,7 +97,7 @@ paint();
 
 /* 約丈量、我的工程：用到才載入，失敗下次再試 */
 let mod = null; const ctx = { S, jobs, sel, money, pic, words, stagePic, form: $('.form'), mine: $('.mine') };
-const load = () => mod ||= import('./book.js?v=aa551e06').then(m => m.createBook(ctx)).catch(e => { mod = null; throw e; });
+const load = () => mod ||= import('./book.js?v=c3984c5b').then(m => m.createBook(ctx)).catch(e => { mod = null; throw e; });
 document.addEventListener('click', async e => {
   const b = e.target.closest('.go, .mine-btn'); if (!b || b.closest('dialog')) return; const was = b.textContent;
   try { const m = await load(); b.matches('.go') ? m.fill() : m.list(); } catch { b.textContent = '沒載入，再按一次'; setTimeout(() => { b.textContent = was; }, 2500); }

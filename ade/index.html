@@ -11,10 +11,10 @@
 /* 朋友傳來的網址可能是別種搭配，先抓對的那張圖 */
 (function(){var m=(new URLSearchParams(location.search).get('r')||'').match(/^(square|long|stone|green|dots)-(grey|wood|small)-(glass|tub|flat)-(white|wood|wall)$/),d='green-wood-tub-wood',n=m?m[0]:d;
 function pre(o){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.fetchPriority='high';for(var k in o)l[k]=o[k];document.head.appendChild(l)}
-window.ROOM={n:n,sizes:'(max-width:899px) 60vw, 66vw',set:'rooms/'+n+'-800.avif?v=aa551e06 800w, rooms/'+n+'-1440.avif?v=aa551e06 1440w',small:n===d?'':'rooms/'+n+'-320.avif?v=aa551e06'};
+window.ROOM={n:n,sizes:'(max-width:899px) 60vw, 66vw',set:'rooms/'+n+'-800.avif?v=c3984c5b 800w, rooms/'+n+'-1440.avif?v=c3984c5b 1440w',small:n===d?'':'rooms/'+n+'-320.avif?v=c3984c5b'};
 if(ROOM.small)pre({href:ROOM.small});pre({imageSizes:ROOM.sizes,imageSrcset:ROOM.set})})();
 </script>
-<link rel="modulepreload" href="content.js?v=aa551e06"><link rel="modulepreload" href="js/quote.js?v=aa551e06"><link rel="modulepreload" href="js/job.js?v=aa551e06">
+<link rel="modulepreload" href="content.js?v=c3984c5b"><link rel="modulepreload" href="js/quote.js?v=c3984c5b"><link rel="modulepreload" href="js/job.js?v=c3984c5b">
 <style>/* 由 tools/version.py 從 style.css 放進來，要改請改 style.css */
 /* 字型只含頁面用到的字，由 tools/fonts.sh 產生；首圖到了才由 js/main.js 載入 */
 :root{--ink:#123a30;--brick:#b5402a;--pale:#e3ece7;--line:#a9bfb5;--soft:#47645a;--side:max(20px,calc(50vw - 640px))}
@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}button{border:0;padding:0;background:non
 .parts{display:grid;gap:22px}.parts:empty{min-height:110vh}.parts legend{font-size:19px;margin-bottom:8px}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.n3 .sw{grid-template-columns:repeat(3,1fr)}
 .sw label{position:relative;cursor:pointer}.sw input,.seg input,.slots input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
-.sw span{display:block;height:100%;padding:0 0 7px;text-align:center;line-height:1.35;background:var(--pale)}.sw i{display:block;aspect-ratio:1;margin-bottom:6px;background:url(rooms/chips.avif?v=aa551e06) calc(var(--i)*50%) calc(var(--r)*50%)/300% 300%}.sw i.wall{background:url(rooms/chips-wall.avif?v=aa551e06) calc(var(--i)*25%) 0/500% 100%}.n3 .sw i{aspect-ratio:5/3}
+.sw span{display:block;height:100%;padding:0 0 7px;text-align:center;line-height:1.35;background:var(--pale)}.sw i{display:block;aspect-ratio:1;margin-bottom:6px;background:url(rooms/chips.avif?v=c3984c5b) calc(var(--i)*50%) calc(var(--r)*50%)/300% 300%}.sw i.wall{background:url(rooms/chips-wall.avif?v=c3984c5b) calc(var(--i)*25%) 0/500% 100%}.n3 .sw i{aspect-ratio:5/3}
 i.floor{--r:0}i.bath{--r:1}i.basin{--r:2}
 .sw b{display:block;font-size:15px}.sw small{font-size:14px;color:var(--soft)}
 .sw input:checked+span{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--ink)}.sw input:checked+span small{color:#fff}.sw input:focus-visible+span,.seg input:focus-visible+span,.slots input:focus-visible+span{outline:3px solid var(--brick);outline-offset:4px}
@@ -64,8 +64,8 @@ section h2{font-size:clamp(32px,4vw,54px)}
 .slide input{position:absolute;z-index:2;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.slide:has(input:focus-visible){outline:3px solid var(--brick);outline-offset:3px}.tag{position:absolute;top:0;padding:8px 16px;background:var(--ink);color:#fff;font-weight:700}.tag.l{left:0}.tag.r{right:0}
 
 .days{background:var(--ink);color:#fff}.days :focus-visible{outline-color:#fff}.daygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:48px;margin-top:32px;align-items:start}
-.steps button{display:grid;grid-template-columns:1fr auto;gap:0 16px;width:100%;padding:14px 18px;text-align:left}.steps b{font-size:21px}.steps small{grid-column:1/-1}.steps [aria-pressed=true]{background:#fff;color:var(--ink)}@media (hover:hover){.steps [aria-pressed=false]:hover{background:#1f4f42}}
-.stage{aspect-ratio:5/4;background:#1f4f42}.tell{display:none}
+.steps button{display:grid;grid-template-columns:1fr auto;gap:0 16px;width:100%;padding:14px 18px;text-align:left}.steps b{font-size:21px}.steps small{grid-column:1/-1}.steps [aria-pressed=true]{background:#fff;color:var(--ink)}@media (hover:hover){.steps [aria-pressed=false]:hover{background:#2c6555}}
+.tip{margin-top:10px}.steps li+li{margin-top:6px}.steps button{background:#1f4f42}.stage{position:relative;aspect-ratio:5/4;background:#1f4f42}.stage>div{height:100%}.next{position:absolute;right:12px;bottom:12px;min-height:48px;padding:8px 20px;background:#fff;color:var(--ink);font-weight:700}@media (hover:hover){.next:hover{background:var(--pale)}}.tell{display:none}
 .care dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:28px 0 18px}.care dl div{padding:20px 22px;background:var(--pale)}.care dd b{font-size:56px;line-height:1.1}
 .faq{padding-top:0}.qs{margin-top:24px;max-width:880px}.qs summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;font-size:20px;border-top:2px solid var(--line);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.qs summary::after{content:"＋";font-size:22px}.qs [open] summary::after{content:"－"}.qs p{max-width:42em;padding-bottom:22px}
 .visit{display:grid;grid-template-columns:1fr 1fr;gap:36px 64px;padding:clamp(48px,6vw,88px) var(--side);background-color:var(--pale);background-image:linear-gradient(#fff 3px,transparent 3px),linear-gradient(90deg,#fff 3px,transparent 3px);background-size:96px 96px}.visit p{margin:12px 0 20px}.visit dl{display:grid;gap:14px}.visit .btn{padding:10px 44px}
@@ -89,7 +89,7 @@ dialog{border:0;color:var(--ink);overscroll-behavior:contain}dialog::backdrop{ba
   .dock{gap:14px;padding:10px 16px max(10px,env(safe-area-inset-bottom))}.now{display:block;margin-right:auto;line-height:1.3}.dock small{display:block;font-size:14px}.dock b{font-size:23px}.more{display:none}.dock .btn{min-height:50px;padding:8px 24px}
   .costgrid,.daygrid,.visit{grid-template-columns:minmax(0,1fr)}.stage{order:-1;margin-inline:calc(var(--side)*-1);aspect-ratio:auto;height:min(80vw,38svh);overflow:hidden}.stage img{height:100%;object-fit:cover;object-position:50% 60%;background-position:50% 60%}
   /* 施工：圖、五個步驟和說明放進同一個畫面，換步驟時圖不會捲走 */
-  .daygrid{gap:14px;margin-top:20px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.steps button{display:block;min-height:60px;padding:8px 0;text-align:center;line-height:1.35;background:#1f4f42}.steps b{display:block;font-size:17px}.steps span{font-size:15px}.steps small{display:none}.tell{display:block;min-height:5.1em}.care dl{grid-template-columns:1fr 1fr}.sheet{margin-inline:calc(var(--side)*-1);padding:28px 20px}.slide{margin-inline:calc(var(--side)*-1);aspect-ratio:5/4}
+  .daygrid{gap:14px;margin-top:20px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.steps li+li{margin-top:0}.steps button{display:block;min-height:60px;padding:8px 0;text-align:center;line-height:1.35;background:#1f4f42}.steps b{display:block;font-size:17px}.steps span{font-size:15px}.steps small{display:none}.tell{display:block;min-height:5.1em}.care dl{grid-template-columns:1fr 1fr}.sheet{margin-inline:calc(var(--side)*-1);padding:28px 20px}.slide{margin-inline:calc(var(--side)*-1);aspect-ratio:5/4}
 }
 @media (max-width:699px){.seg:has(small){grid-auto-flow:row;grid-template-columns:1fr 1fr}.sw{gap:5px}.sw b{font-size:14px}.pick h1{font-size:clamp(32px,9.6vw,44px);white-space:nowrap}.lead{margin:8px 0 18px}
   .dlg{margin:auto 0 0;max-height:94dvh;padding:24px 18px calc(26px + env(safe-area-inset-bottom))}.shot{margin-inline:-18px}.slots>div{grid-template-columns:1fr 1fr}.track li{grid-template-columns:3em 1fr auto;gap:8px;font-size:16px}}
@@ -116,7 +116,7 @@ dialog{border:0;color:var(--ink);overscroll-behavior:contain}dialog::backdrop{ba
 <div class="dock"><p class="cap" role="status"></p><p class="now"></p><a class="more" href="#cost">看明細</a><button type="button" class="btn go">約丈量</button></div>
 <section class="cost" id="cost"><h2>大概多少錢？</h2><div class="costgrid"><form class="ask"></form><div class="sheet" aria-live="off"></div></div></section>
 <section class="ba" aria-labelledby="h-ba"><h2 id="h-ba">同一間浴室，翻修前後</h2><p>左邊是翻修前，右邊是你剛剛配的那一間。拉中間的線來看。</p><div class="slide"></div></section>
-<section class="days" id="days"><h2>大約三週做完</h2><div class="daygrid"><ol class="steps"></ol><div class="stage"></div><p class="tell" role="status"></p></div></section>
+<section class="days" id="days"><h2>大約三週做完</h2><p class="tip">點一個步驟，看那時候浴室的樣子。</p><div class="daygrid"><ol class="steps"></ol><div class="stage"><div></div><button type="button" class="next"></button></div><p class="tell" role="status"></p></div></section>
 <section class="care"><h2>保固幾年</h2><dl></dl><p>保固期間有問題，在「我的工程」按一下就能報修。</p></section>
 <section class="faq" id="faq"><h2>常見問題</h2><div class="qs"></div></section>
 <section class="visit"><div><h2>先約丈量，不用錢</h2><p>到你家看過、量過，才會給正式報價單。</p><button type="button" class="btn go">約丈量</button></div><dl><div><dt>營業時間</dt><dd>週一到週六，早上九點到下午六點</dd></div><div><dt>地址</dt><dd>示範市磁磚路 26 號</dd></div><div><dt>電話</dt><dd>00-0000-0000</dd></div></dl></section>
@@ -124,6 +124,6 @@ dialog{border:0;color:var(--ink);overscroll-behavior:contain}dialog::backdrop{ba
 <footer><p>阿德浴室翻修是虛構的示範網站。價格、工期和保固都不是真的，不會收到預約，也不收集資料。</p><p>浴室畫面都是電腦算出來的，不是實際完工照片。字型是 <a href="https://github.com/IBM/plex">IBM Plex Sans TC</a>（SIL OFL 授權）。</p><p><a href="../">看其他示範網站</a></p></footer>
 <dialog class="dlg form" aria-label="約丈量"></dialog>
 <dialog class="dlg mine" aria-label="我的工程"></dialog>
-<script type="module" src="js/main.js?v=aa551e06"></script>
+<script type="module" src="js/main.js?v=c3984c5b"></script>
 </body>
 </html>

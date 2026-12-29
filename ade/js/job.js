@@ -2,7 +2,7 @@
    一筆 { no, sel, visit:[日期,'am'|'pm'], state, lines, step, start, adds:[{id,name,price,ok}], fixes:[{id,name,ok}], want }
    state：visit 等丈量 → quote 看報價（⇄ redo 店家修改）→ work 施工中 → done 完工 → care 保固中；cancel 取消了。
    姓名、電話、地址不存。 */
-import { clean, quote, sum } from './quote.js?v=aa551e06';
+import { clean, quote, sum } from './quote.js?v=c3984c5b';
 const DAY = 864e5, two = n => String(n).padStart(2, '0'), KEY = 'ade';
 export const iso = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 const utc = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };

@@ -4,7 +4,7 @@
 
 | 資料夾 | 內容 |
 |---|---|
-| `amian/` | 阿綿寢具，寢具行進銷存：匯入平台訂單（貼上、CSV 都可以，會認商品名稱、擋重複）、出貨扣庫存、缺貨補貨、到貨入庫、盤點、報價單（列印、轉訂單）、收款、退貨退款、毛利報表和 CSV 下載，資料只存在瀏覽器。帳在 `js/stock.js`（庫存與成本）和 `js/desk.js`（客戶、報價、收款、退貨），報表在 `js/report.js`，匯入在 `js/intake.js`，示範資料在 `js/seed.js`；換店家先改 `content.js`；改過文字要用 `amian/tools/fonts.sh` 重做字型，推送前跑 `python3 amian/tools/version.py`，測試：`node --test amian/test/*.test.mjs` |
+| `libailiu/` | 禮拜六出爐，市集甜點攤的結帳與進銷存，兩個頁面共用同一份資料（同一個瀏覽器內同步）：現場結帳端（`index.html`，給平板用：出攤帶貨、點照片結帳、優惠與打折、找零、模擬 LINE Pay 和街口支付、試吃、補貨、取消單子、收攤對貨對錢）＋後台（`admin.html`：每場市集的帳、哪個市集最好賺、下一場要烤什麼、庫存與過期、商品與照片上傳、報表和 CSV 下載）；配色平常是巧克力，後台右上角可以換成莓果奶油或草莓牛奶，兩端一起變，顏色在 `style.css` 最上面（免費可商用照片，要標作者）。規則在 `js/stall.js`，算帳在 `js/report.js`，示範資料在 `js/seed.js`，兩端的畫面在 `js/pos.js` 和 `js/admin.js`；換店家先改 `content.js` 和 `photos/`；改過文字要用 `libailiu/tools/fonts.sh` 重做字型，推送前跑 `python3 libailiu/tools/version.py`，測試：`node --test libailiu/test/*.test.mjs` |
 | `ade/` | 阿德浴室翻修，客製報價：135 種搭配即時換圖、估價明細、約丈量、報價同意與修改、施工進度、追加、報修（Blender 算圖）。估價在 `js/quote.js`，工程狀態在 `js/job.js`；換店家先改 `content.js`，浴室場景在 `tools/render/room.py`，算完用 `tools/pack.py` 壓圖；推送前跑 `python3 ade/tools/version.py`，測試：`node --test ade/test/*.mjs` |
 | `xiaoyuanzi/` | 小院子寵物旅館，線上預約：月曆選日期、房況、連假加價與長住折扣、改期取消、聯絡簿，最久可訂三個月；模擬 LINE Pay、街口支付、全支付（`js/pay.js`），付完就訂好，要特別照顧的才由店家確認＋店家端（`admin.html`：今天來走、房間排程、預約與收款、客人、報表、價格與停收，同一個瀏覽器內同步）（免費可商用照片）。日期、房況與計價在 `js/stay.js`，換店家先改 `content.js` 和 `photos/`；推送前跑 `python3 xiaoyuanzi/tools/version.py`，測試：`node --test xiaoyuanzi/test/*.mjs` |
 | `mochi/` | 咚咚糬，麻糬老店一頁式形象網站（GSAP、Blender 算圖的連續畫面） |

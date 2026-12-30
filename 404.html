@@ -7,8 +7,8 @@
 <title>找不到這一頁</title>
 <script>
 /* 舊網址、或網址尾巴多了符號時，轉到對的網站 */
-var m = location.pathname.match(/^\/tmp\/(mochi|sanshi|xiangkou|dingbo|wuhua|xiaoyuanzi|ade|amian)(?![\w-])/);
-if (m) location.replace('/tmp/' + ({ wuhua: 'dingbo', sanshi: 'xiangkou' }[m[1]] || m[1]) + '/' + location.search);
+var m = location.pathname.match(/^\/tmp\/(mochi|sanshi|xiangkou|dingbo|wuhua|xiaoyuanzi|ade|amian|libailiu)(?![\w-])/);
+if (m) location.replace('/tmp/' + ({ wuhua: 'dingbo', sanshi: 'xiangkou', amian: 'libailiu' }[m[1]] || m[1]) + '/' + location.search);
 </script>
 <style>body{font:18px/1.7 "PingFang TC","Microsoft JhengHei",sans-serif;color:#1c2430;padding:12vh 24px}h1{font-size:32px}a{color:inherit;font-weight:700}</style>
 </head>

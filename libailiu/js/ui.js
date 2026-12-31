@@ -1,6 +1,6 @@
 /* 結帳端和後台共用的畫面零件：日曆紙、照片、加減鈕、提示、視窗、重畫。規則都在 stall.js。 */
-import { Stall } from './stall.js?v=a0fb8ce1';
-import { seed } from './seed.js?v=a0fb8ce1';
+import { Stall } from './stall.js?v=4fdf87a2';
+import { seed } from './seed.js?v=4fdf87a2';
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* 瀏覽器不給存的時候，就放在記憶體裡，關掉就沒了 */
 let box; try { box = localStorage; box.getItem('x'); } catch { const m = new Map(); box = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }; }
@@ -9,7 +9,9 @@ export const shop = window.SHOP, books = new Stall(shop, box, { seed });
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = n => Math.abs(Math.round(n)).toLocaleString('en-US'), money = n => `${n < 0 ? '−' : ''}NT$${num(n)}`, grand = n => `${n < 0 ? '−' : ''}<i class="cur">NT$</i>${num(n)}`;
 const noon = day => new Date(`${day}T12:00`); export const dow = day => noon(day).getDay(), week = day => `星期${'日一二三四五六'[dow(day)]}`, date = day => `${+day.slice(5, 7)}/${+day.slice(8)}（${'日一二三四五六'[dow(day)]}）`;
 export const hhmm = at => { const d = new Date(at); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-export const photo = (id, cls = '') => { const g = books.good(id); return `<img${cls ? ` class="${cls}"` : ''} src="${esc(g?.img || `photos/${id}.webp`)}" alt="" width="640" height="640" decoding="async">`; };
+/* 新商品還沒放照片時，先放一個空盤子 */
+export const PLATE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#f2d8bf" d="M0 0h64v64H0z"/><circle cx="32" cy="32" r="21" fill="#fff"/><circle cx="32" cy="32" r="13" fill="none" stroke="#efdcc6" stroke-width="1.5"/></svg>')}`, picture = g => g?.img || (/^new/.test(g?.id) ? PLATE : `photos/${g?.id}.webp`);
+export const photo = (id, cls = '') => { const g = books.good(id); return `<img${cls ? ` class="${cls}"` : ''} src="${esc(picture(g || { id }))}" alt="" width="640" height="640" decoding="async">`; };
 export const step = (id, n, label, { min = 0, max = 999 } = {}) => `<span class="step"><button type="button" data-do="less:${id}" aria-label="${label}少一個" ${n <= min ? 'disabled' : ''}>−</button><input type="text" inputmode="numeric" maxlength="4" data-num="${id}" value="${n}" aria-label="${label}幾個"><button type="button" data-do="plus:${id}" aria-label="${label}多一個" ${n >= max ? 'disabled' : ''}>＋</button></span>`;
 export const chips = (list, now, d) => `<div class="chips" role="group">${list.map(([k, t]) => `<button type="button" data-do="${d}:${esc(k)}" aria-pressed="${k === now}">${t}</button>`).join('')}</div>`;
 

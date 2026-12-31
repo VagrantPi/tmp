@@ -1,8 +1,8 @@
 /* 禮拜六出爐。三種配色都從甜點來：平常是巧克力，另外兩種在後台可以換；上面一條是攤位的遮雨棚。日期照撕的日曆：平日深色、星期六開心果綠、星期日紅。亮黃只用來提醒 */
-@font-face{font-family:Song;src:url(fonts/song.woff2?v=a0fb8ce1) format('woff2');font-weight:900;font-display:swap}
-@font-face{font-family:Fat;src:url(fonts/fat.woff2?v=a0fb8ce1) format('woff2');font-display:swap;unicode-range:U+2B-2E,U+30-39,U+2212}
-@font-face{font-family:Hei;src:url(fonts/text.woff2?v=a0fb8ce1) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Hei;src:url(fonts/bold.woff2?v=a0fb8ce1) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Song;src:url(fonts/song.woff2?v=4fdf87a2) format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:Fat;src:url(fonts/fat.woff2?v=4fdf87a2) format('woff2');font-display:swap;unicode-range:U+2B-2E,U+30-39,U+2212}
+@font-face{font-family:Hei;src:url(fonts/text.woff2?v=4fdf87a2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Hei;src:url(fonts/bold.woff2?v=4fdf87a2) format('woff2');font-weight:700;font-display:swap}
 /* 配色：main 主色、deep 和 night 是它按下去的深色、pale 遮雨棚的另一色、red 日曆上的紅（星期日、宜、印章）、ink 字、ground 底、fill 淺色按鈕、line 細線。名字在 content.js，要加一種就照抄一行 */
 :root,[data-theme=cocoa]{--main:#6b3320;--deep:#4e2213;--night:#3b170b;--pale:#ffc9d3;--red:#c4304c;--ink:#3d1f15;--ground:#fff3dc;--fill:#fae8d6;--fill2:#f2d8bf;--line:#efdcc6}
 [data-theme=berry]{--main:#c2244f;--deep:#9c1639;--night:#7d0f2c;--pale:#ffc4d1;--red:#c2244f;--ink:#40211a;--ground:#fff0cf;--fill:#fbe9dc;--fill2:#f5d9c8;--line:#f0ddcb}
@@ -58,6 +58,9 @@ table{width:100%;border-collapse:collapse}caption{text-align:left;padding-bottom
 .end{padding:22px 26px 26px;background:#fff;border-radius:6px;max-width:680px}.profit caption{font-size:26px}.end .acts{margin-top:22px}.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.end .go{width:auto;flex:1 1 220px}.end .alt{min-height:68px}
 footer{padding:34px 4px 24px;color:var(--soft);font-size:15px}footer p{max-width:44em}.links{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;margin-top:6px}.links>*{display:inline-flex;align-items:center;min-height:44px;padding:0}
 
+/* 改單 */
+.ask{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.ask h3{flex:none;font-size:17px;margin:0}.ask .either{flex:1;margin:0}.ask .either button{min-height:42px}.ask .chips{flex:1;flex-wrap:nowrap;gap:6px}.ask .chips button{flex:1 1 auto;min-height:48px;padding:4px 5px;font-size:16px;white-space:nowrap}.sum small{display:block;color:var(--soft)}.foot .two{display:flex;justify-content:space-between}.pays .half{grid-column:auto;min-height:64px;padding:6px 8px;font-size:18px}
+
 /* 提示和視窗 */
 .toast{position:fixed;inset:auto auto 22px 22px;max-width:min(560px,calc(100vw - 32px));margin:0;padding:8px 10px 8px 20px;border:0;border-radius:8px;background:var(--ink);color:#fff;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:60px}.toast:popover-open,.toast.show{display:flex}.toast span{flex:1 1 auto;padding:6px 10px 6px 0}.toast button,.msg button{min-height:44px;padding:0 14px;border-radius:6px;background:#fff;color:var(--ink);font-weight:700}.toast.bad{background:var(--bad)}.toast:not(:popover-open):not(.show){display:none}
 .sheet{width:min(560px,calc(100vw - 24px));max-width:none;max-height:min(860px,calc(100dvh - 24px));margin:auto;padding:0 22px 22px;border:0;border-top:12px solid var(--main);border-radius:4px;background:#fff;color:inherit;overflow:auto;overscroll-behavior:contain}.sheet.wide{width:min(820px,calc(100vw - 24px))}.sheet::backdrop{background:var(--veil)}.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 8px;background:#fff}.bar h2{font-size:25px}.x{width:52px;height:52px;margin-right:-12px;font-size:21px}
@@ -86,6 +89,6 @@ footer{padding:34px 4px 24px;color:var(--soft);font-size:15px}footer p{max-width
   .pos main{display:flex;flex-direction:column}[data-stage=sell] main{padding-bottom:86px}
   .slip.sell{position:fixed;inset:auto 0 0;z-index:4;max-height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -2px 0 var(--main)}.slip.sell:not(.up) :is(.list,.foot){display:none}.peek{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;min-height:70px;padding:8px 18px calc(8px + env(safe-area-inset-bottom));text-align:left}.peek b{font:900 28px/1 var(--song)}.peek em{padding:12px 18px;border-radius:8px;background:var(--main);color:#fff;font-style:normal;font-weight:700}.up .peek{border-bottom:1px solid var(--line);min-height:60px}.up .peek em{background:var(--fill);color:var(--ink)}
   .slip:not(.sell) .foot{position:fixed;inset:auto 0 0;z-index:3;box-shadow:0 -1px 0 var(--line)}[data-stage=start] main,[data-stage=close] main{padding-bottom:210px}.slip:not(.sell) .foot .go{min-height:60px}.num{font-size:120px}
-  .toast{inset:156px 12px auto;max-width:none}.sheet{width:100vw;max-height:92dvh;margin:auto 0 0;padding:0 16px 20px}.sheet.wide{width:100vw}.stick{margin:0 -16px -20px;padding:14px 16px 20px;bottom:-20px}.orders li{flex-wrap:wrap}.orders .btn{margin-left:auto}.orders p:first-child{flex-basis:60%}.orders .red{width:100%}.end{padding:18px 16px}
+  .toast{inset:156px 12px auto;max-width:none;flex-wrap:nowrap;padding-left:16px;line-height:1.45}.toast button{flex:none}.sheet{width:100vw;max-height:92dvh;margin:auto 0 0;padding:0 16px 20px}.sheet.wide{width:100vw}.stick{margin:0 -16px -20px;padding:14px 16px 20px;bottom:-20px}.orders li{flex-wrap:wrap}.orders .btn{margin-left:auto}.orders p:first-child{flex-basis:60%}.orders .red{width:100%}.end{padding:18px 16px}
 }
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}

@@ -1,6 +1,6 @@
 /* 示範資料：過去八週的每一場，同一天打開永遠排出同一份。
    直接用 stall.js 的規則一場一場走過來：排場次、烤、出攤、賣、收攤，所以數字一定對得起來。 */
-import { Stop, plus } from './stall.js?v=a0fb8ce1';
+import { Stop, plus } from './stall.js?v=4fdf87a2';
 /* 每個市集各有多少人想買、幾點到幾點；hot 是一天裡哪個時段人多 */
 const CROWD = { 林蔭道市集: { much: 1.05, from: 11, hot: [2, 3, 4, 7, 9, 6, 3] }, 舊倉庫市集: { much: 1.3, from: 12, hot: [3, 5, 8, 9, 7, 5, 3] }, 午休快閃攤: { much: 0.5, from: 11, hot: [5, 9, 5, 2] } };
 const WANT = { cinnamon: 19, lemontart: 14, basque: 9, brownie: 16, scone: 13, madeleine: 22, cookie: 30, macaron: 24, pound: 10 };
@@ -10,13 +10,16 @@ export function seed(b) {
   const clock = b.now, today = b.today, { shop } = b; let r = 60606; const rnd = n => { r = (r + 0x6d2b79f5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
   const at = (day, h, m = 0) => { const d = new Date(`${day}T00:00`); d.setHours(h, m); return +d; }, dow = day => new Date(`${day}T12:00`).getDay(), spot = day => shop.places.find(p => p.days.includes(dow(day))), list = [];
   for (let d = -56; d < 0; d++) { const day = plus(today, d), w = dow(day), week = Math.floor(-d / 7); if (w === 6 || w === 0 || (w === 3 && week % 2)) list.push([day, week, w]); }
+  /* 烤之前先去買：缺多少就買幾包。放得久的乾貨平常就備著（DRY），烤完至少剩那麼多；spare 是另外要留的，loose 裡的不買整包，剛好買到剩那麼多 */
+  const DRY = { flour: 3500, sugar: 2600, choco: 1100, almond: 450, berry: 250, box: 180 }, shopFor = (bake, t, spare = {}, loose = {}) => { const R = b.recipe(bake); for (const m of b.s.mats) { const lack = (R[m.id]?.n || 0) + (loose[m.id] ?? (spare[m.id]?.n || 0) + (DRY[m.id] || 0)) - b.jar(m.id).q, q = m.id in loose ? lack : Math.ceil(lack / m.pack) * m.pack; if (lack > 0) b.put(m.id, q, 'buy', { amt: Math.round(q * m.price / m.pack), at: t - 4 * 36e5 }); } };
+  for (const m of b.s.mats) b.put(m.id, m.pack, 'open', { amt: m.price, at: at(plus(list[0][0], -1), 9) });
   b.now = () => at(list[0][0], 0); for (const [day] of list) { const p = spot(day); b._plan({ date: day, place: p.name, fee: p.fee }); }
 
   list.forEach(([day, week, w], turn) => {
     const p = spot(day), c = CROWD[p.name], wet = RAIN.some(x => x[0] === week && x[1] === w) ? 0.55 : 1; let t = at(plus(day, -1), 20); b.now = () => t;
     /* 前一晚把不夠的烤好；過期的在出攤時會自己丟掉 */
     const ask = b.suggest(p.name), scale = turn ? 1 : c.much, pack = Object.fromEntries(Object.entries(ask).map(([id, q]) => [id, Math.max(3, Math.round(q * scale) + rnd(3) - 1)])), bake = {};
-    for (const [id, q] of Object.entries(pack)) { const lack = q - Math.min(b.level(id).home.q, b.fine(id, day)); if (lack > 0) bake[id] = lack; } if (Object.keys(bake).length) b._bake(bake, t);
+    for (const [id, q] of Object.entries(pack)) { const lack = q - Math.min(b.level(id).home.q, b.fine(id, day)); if (lack > 0) bake[id] = lack; } if (Object.keys(bake).length) { shopFor(bake, t); b._bake(bake, t); }
     t = at(day, c.from - 1, 40); b._start({ place: p.name, fee: p.fee, float: shop.float, pack }, t);
     /* 想買的東西洗牌，一個客人拿一到五個；賣完的就買不到 */
     const bag = Object.entries(WANT).flatMap(([id, n]) => Array(Math.max(1, Math.round(n * c.much * wet * (80 + rnd(41)) / 100))).fill(id)); for (let i = bag.length - 1; i > 0; i--) { const j = rnd(i + 1); [bag[i], bag[j]] = [bag[j], bag[i]]; }
@@ -31,10 +34,11 @@ export function seed(b) {
     b._shut({ left, toss: W.filter(x => x.toss).map(x => x.sku), till: b.till(b.live) + ({ 3: -50, 8: 10, 13: -100 }[turn] || 0) }, t);
   });
 
-  /* 今天這場和接下來兩個週末；昨晚烤了大部分，留兩樣還不夠 */
+  /* 今天這場和接下來兩個週末；昨晚烤到奶油和雞蛋快用完，檸檬塔和司康還差幾個 */
   let t = at(plus(today, -1), 21); b.now = () => t; const go = spot(today); b._plan({ date: today, place: go.name, fee: go.fee });
   for (let d = 1, n = 0; n < 4; d++) { const day = plus(today, d), w = dow(day); if (w === 6 || w === 0) { const p = spot(day); b._plan({ date: day, place: p.name, fee: p.fee }); n++; } }
-  const ask = b.suggest(go.name), bake = {}; for (const g of b.goods) { const lack = ask[g.id] - Math.min(b.level(g.id).home.q, b.fine(g.id, today)) - ({ lemontart: 4, scone: 3 }[g.id] || 0); if (lack > 0) bake[g.id] = lack; } b._bake(bake, t); b.now = clock;
+  const ask = b.suggest(go.name), bake = {}, rest = {}; for (const g of b.goods) { const lack = ask[g.id] - Math.min(b.level(g.id).home.q, b.fine(g.id, today)) ; const wait = Math.min(Math.max(0, lack), { lemontart: 4, scone: 3 }[g.id] || 0); if (wait) rest[g.id] = wait; if (lack > wait) bake[g.id] = lack - wait; }
+  shopFor(bake, t, b.recipe(rest), { butter: 60, egg: 2 }); b._bake(bake, t); b.now = clock;
 }
 /* 示範用：現場一次來 n 位客人，隨便買一到四個 */
 export function crowd(b, n) {

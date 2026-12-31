@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { DAY, R, T0, demo, go, mk, ok, plus, sound } from './kit.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { DAY, R, SHOP, T0, demo, go, mem, mk, ok, plus, sound } from './kit.mjs';
 test('一場的帳：收入 − 成本 − 損耗 − 攤租 ± 錢盒差額', () => {
   const b = mk({ scone: 10, cookie: 12 }); go(b, { scone: 10, cookie: 12 }); ok(b.sell({ lines: { cookie: 6 }, how: '現金', got: 400 })); ok(b.sell({ lines: { scone: 3 }, cut: { off: 10 }, how: 'LINE Pay' })); const v = ok(b.sell({ lines: { scone: 2 }, how: '街口支付' })); ok(b.void(v.no)); ok(b.taste('cookie')); ok(b.shut({ toss: ['scone'], till: 1290 }));
   const t = R.tally(b, b.s.fairs[0]); assert.deepEqual([t.gross, t.off, t.sales, t.cost, t.waste, t.fee, t.diff, t.gain, t.count, t.voids, t.q], [570, 60, 510, 6 * 17 + 3 * 20, 17 + 7 * 20, 500, -20, 510 - 162 - 157 - 500 - 20, 2, 1, 9]); assert.deepEqual(t.ways, { 現金: 310, 'LINE Pay': 200 }); sound(b);
@@ -12,6 +12,10 @@ test('宜忌：提早賣完的宜多帶，剩三成以上的忌帶太多，錢�
 });
 test('下一場要烤什麼：到那天還能賣的才算', () => {
   const b = mk({ scone: 6, cookie: 6 }); ok(b.plan({ date: plus(b.today, 3), place: '甲', fee: 0 })); const n = Object.fromEntries(R.needs(b, b.s.fairs[0]).map(g => [g.id, [g.want, g.have, g.q]])); assert.deepEqual(n.scone, [20, 0, 20]); assert.deepEqual(n.cookie, [30, 6, 24]);
+});
+test('接下來每一場：前面的場次先拿走家裡的，後面的才不會少算；要買幾包照配方算', () => {
+  const b = mk({ cookie: 40 }, mem(), SHOP); ok(b.plan({ date: plus(b.today, 2), place: '甲', fee: 0 })); ok(b.plan({ date: plus(b.today, 1), place: '乙', fee: 0 })); const A = R.ahead(b), c = x => x.goods.find(g => g.id === 'cookie'); assert.deepEqual(A.map(x => x.fair.place), ['乙', '甲']); assert.deepEqual(A.map(x => [c(x).have, c(x).q]), [[40, 0], [10, 20]]);
+  const s = Object.fromEntries(R.supply(b, { cookie: 20, brownie: 6 }).map(m => [m.id, [m.need, m.packs]])); assert.deepEqual(s.butter, [280, 1]); assert.deepEqual(s.egg, [4, 1]); assert.deepEqual(s.choco, [300, 1]); assert.deepEqual(s.milk, [0, 0]); ok(b.buy({ butter: 1 })); assert.equal(R.supply(b, { cookie: 20 }).find(m => m.id === 'butter').lack, 0);
 });
 test('CSV：金額加起來等於收入，市集名稱不會被當成公式', () => {
   const b = demo(), [, from, to] = R.spans(b.today).long, raw = R.salesCsv(b, from, to), rows = raw.trim().split('\r\n'), p = R.period(b, from, to); assert.ok(raw.startsWith('\uFEFF日期,')); assert.equal(rows.slice(1).reduce((n, l) => n + Number(l.split(',').at(-2)), 0), p.sales); const f = R.fairsCsv(b, from, to).trim().split('\r\n'); assert.equal(f.length - 1, p.fairs.length); assert.equal(f.slice(1).reduce((n, l) => n + Number(l.split(',').at(-1)), 0), p.gain + (p.waste - p.fairs.reduce((n, t) => n + t.waste, 0)));

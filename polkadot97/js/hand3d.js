@@ -1,6 +1,6 @@
 /* 立體的手。蓋在原本的手上面；原本的 .fg 按鈕留著負責點選、鍵盤和報讀，這裡只把它們移到立體手指的位置。
    載不到、不支援或中途當掉都會回到原本的手。手型改 tools/hand.mjs。 */
-import * as T from '../vendor/three.js?v=4290fcad';
+import * as T from '../vendor/three.js?v=eff60f45';
 const V = new URL(import.meta.url).search, still = matchMedia('(prefers-reduced-motion: reduce)'), TURN = .44;   // 最多轉約 25 度
 
 async function model() {

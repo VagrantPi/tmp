@@ -1,5 +1,5 @@
 /* 把客人選的內容排成一段文字，帶進 LINE。LINE 只會填在輸入框，要客人自己按傳送；圖片不能由網站代放。 */
-import { FINGER, price, short, write } from './hand.js?v=4290fcad';
+import { FINGER, price, short, write } from './hand.js?v=eff60f45';
 export const chat = (S, text) => `https://line.me/R/oaMessage/${encodeURIComponent(S.line)}/?${encodeURIComponent(text)}`;
 export const friend = S => `https://line.me/R/ti/p/${encodeURIComponent(S.line)}`;
 export const nt = n => `NT$${n.toLocaleString('en-US')}`;

@@ -1,6 +1,6 @@
-import { SHOP as S } from '../content.js?v=18b00dd2';
-import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=18b00dd2';
-import { createView, nt } from './view.js?v=18b00dd2';
+import { SHOP as S } from '../content.js?v=9eeb6762';
+import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=9eeb6762';
+import { createView, nt } from './view.js?v=9eeb6762';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], V = new URL(import.meta.url).search;
 const view = createView(S, id => `tips/${id}.avif${V}`), { nail, todo } = view;
 let hand = parse(S, new URLSearchParams(location.search).get('h')), at = 2, tab = 'a';
@@ -11,9 +11,11 @@ $$('.ribbon, .todo').forEach(e => { e.hidden = !S.draft; });
 $('.status').textContent = S.open ? S.place : S.status;
 
 /* 十根手指 */
+let solid = null;
 const hands = $('.hands'); hands.innerHTML = view.hands(hand); const fgs = $$('.fg', hands); fgs.forEach((b, i) => { b.dataset.id = hand[i]; });
 function paint(pop = []) {
   fgs.forEach((b, i) => { if (b.dataset.id !== hand[i]) { b.dataset.id = hand[i]; b.innerHTML = nail(hand[i]); } b.setAttribute('aria-pressed', i === at); b.setAttribute('aria-label', `${FINGER[i]}，現在是${nameOf(S, hand[i])}`); b.classList.toggle('pop', pop.includes(i)); });
+  solid?.update(hand, at, pop);
   $('.hint').textContent = view.hint(hand, at);
   $$('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.id === hand[at]));
   $('.cost').innerHTML = view.cost(hand);
@@ -53,9 +55,14 @@ tray(); document.documentElement.className = '';
 
 /* 視窗用到才載入，失敗下次再試 */
 let mod = null, tries = 0; const ctx = { S, V, nail, photo, todo, nt, copy, box: $('.box'), get hand() { return hand; } }, again = () => tries ? `&r=${tries}` : '';   /* 抓失敗的網址瀏覽器會記住，重試要換一個 */
-const load = () => mod ||= Promise.all([import('./order.js?v=18b00dd2' + again()), import('./line.js?v=18b00dd2' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
+const load = () => mod ||= Promise.all([import('./order.js?v=9eeb6762' + again()), import('./line.js?v=9eeb6762' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-open]'); if (!b || b.closest('dialog')) return; try { (await load()).open(b.dataset.open, b.dataset.id); } catch (x) { console.warn(x); flash(b, '沒載入，再按一次'); } });
+/* 立體的手最後才載；網路慢、省流量、手機太舊就留用原本的手。網址加 ?3d=0 可以關掉 */
+async function three() {
+  const n = navigator.connection, q = new URLSearchParams(location.search).get('3d'); if (q === '0' || n?.saveData || (n?.effectiveType && n.effectiveType !== '4g') || navigator.deviceMemory < 2 || !('DecompressionStream' in window)) return;
+  try { const m = await import('./hand3d.js?v=9eeb6762'), s = await m.create({ hands, fgs, src: id => `tips/${id}.avif${V}`, onfail: () => { solid = null; } }); s.live(() => hand, () => at); solid = s; await s.start(hand, at); } catch (e) { solid = null; console.info('立體的手沒有開：', e.message); }
+}
 /* 甲片都到了再抓字型；網路很慢就直接用手機的字，不搶流量 */
 const font = (n, f) => new FontFace(n, `url(fonts/${f}.woff2${V})`).load().then(x => document.fonts.add(x)).catch(() => {});
 const t0 = performance.now(), ready = () => Promise.all($$('.hands img').map(i => i.decode().catch(() => {})));
-ready().then(async () => { const slow = performance.now() - t0 > 1500 || navigator.connection?.saveData; if (!slow) await Promise.all([font('Cherry Bomb One', 'logo'), font('Huninn', 'text')]); load().catch(() => {}); });
+ready().then(async () => { const slow = performance.now() - t0 > 1500 || navigator.connection?.saveData; if (!slow) await Promise.all([font('Cherry Bomb One', 'logo'), font('Huninn', 'text')]); load().catch(() => {}); if (!slow) three(); });

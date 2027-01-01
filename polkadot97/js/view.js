@@ -1,5 +1,5 @@
 /* 首畫面的樣板。瀏覽器和 tools/build.mjs 都會用到，所以只產生文字，不碰畫面。 */
-import { FINGER, nameOf, price, tipsOf } from './hand.js?v=18b00dd2';
+import { FINGER, nameOf, price, tipsOf } from './hand.js?v=9eeb6762';
 export const nt = n => `NT$${n == null ? '???' : n.toLocaleString('en-US')}`;
 const TALL = [84, 94, 100, 95, 80], LONG = [68, 88, 100, 89, 60];       // 手機、電腦上五指的高度
 export function createView(S, src) {                                     // src(id) 回圖的網址；沒給就只放簡圖

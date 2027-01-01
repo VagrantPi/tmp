@@ -1,0 +1,61 @@
+import { SHOP as S } from '../content.js?v=a888df5a';
+import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=a888df5a';
+import { createView, nt } from './view.js?v=a888df5a';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], V = new URL(import.meta.url).search;
+const view = createView(S, id => `tips/${id}.avif${V}`), { nail, todo } = view;
+let hand = parse(S, new URLSearchParams(location.search).get('h')), at = 2, tab = 'a';
+const photo = (id, alt, sizes, more = 'loading="lazy"') => `<img src="photos/${id}-360.avif${V}" srcset="photos/${id}-360.avif${V} 360w, photos/${id}-800.avif${V} 800w, photos/${id}-1280.avif${V} 1280w" sizes="${sizes}" width="800" height="800" alt="${alt}" decoding="async" ${more}>`;
+addEventListener('error', e => { if (e.target.matches?.('.nail img')) e.target.remove(); }, true);
+
+$$('.ribbon, .todo').forEach(e => { e.hidden = !S.draft; });
+$('.status').textContent = S.open ? S.place : S.status;
+
+/* 十根手指 */
+const hands = $('.hands'); hands.innerHTML = view.hands(hand); const fgs = $$('.fg', hands); fgs.forEach((b, i) => { b.dataset.id = hand[i]; });
+function paint(pop = []) {
+  fgs.forEach((b, i) => { if (b.dataset.id !== hand[i]) { b.dataset.id = hand[i]; b.innerHTML = nail(hand[i]); } b.setAttribute('aria-pressed', i === at); b.setAttribute('aria-label', `${FINGER[i]}，現在是${nameOf(S, hand[i])}`); b.classList.toggle('pop', pop.includes(i)); });
+  $('.hint').textContent = view.hint(hand, at);
+  $$('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.id === hand[at]));
+  $('.cost').innerHTML = view.cost(hand);
+  $('.goods [data-mine]')?.replaceChildren(...new DOMParser().parseFromString(hand.map(id => nail(id)).join(''), 'text/html').body.children);
+  const u = new URL(location.href); if (write(hand) === S.first) u.searchParams.delete('h'); else u.searchParams.set('h', write(hand)); try { history.replaceState(history.state, '', u); } catch { /* 有些瀏覽器會限制次數 */ }
+}
+const put = (next, pop) => { hand = next; paint(pop ?? hand.map((_, i) => i)); };
+/* 用鍵盤移動時，別讓焦點躲在固定住的手或價格列底下 */
+$('.pick').addEventListener('focusin', ({ target: t }) => { if (!t.matches(':focus-visible') || innerWidth > 959) return; const r = (t.closest('label') || t).getBoundingClientRect(), a = $('.stage').getBoundingClientRect().bottom + 8, z = $('.bar').getBoundingClientRect().top - 8, d = r.top < a ? r.top - a : r.bottom > z ? r.bottom - z : 0; if (d) scrollBy({ top: d, behavior: 'instant' }); });
+hands.addEventListener('click', e => { const b = e.target.closest('.fg'); if (b) { at = +b.dataset.at; paint(); } });
+
+/* 甲片盤 */
+const tray = () => { $('.tray').innerHTML = view.tray(tab); paint(); };
+$(`.maker .tabs [value=${tab}]`).checked = true; /* 重新整理時瀏覽器會記住上次選的 */
+$('.maker .tabs').addEventListener('change', e => { tab = e.target.value; tray(); });
+$('.tray').addEventListener('click', e => {
+  const c = e.target.closest('.chip'), r = e.target.closest('[data-row]');
+  if (c) put(hand.with(at, c.dataset.id), [at]); else if (r) { const x = row(r.dataset.row); put([...x, ...[...x].reverse()]); }
+});
+const flash = (b, t) => { b.dataset.was ??= b.textContent; b.textContent = t; clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = b.dataset.was; }, 2200); };
+export const copy = async (b, t) => { try { await navigator.clipboard.writeText(t); flash(b, '複製好了'); } catch { flash(b, '沒複製成功'); } };
+$('.tools').addEventListener('click', e => {
+  const b = e.target.closest('button'), t = b?.dataset.tool;
+  if (t === 'same') { if (same(hand)) flash(b, '已經一樣了'); else put(mirror(hand, at)); } else if (t === 'random') put(shuffle(S)); else if (t === 'link') copy(b, location.href.split('#')[0]);
+});
+
+/* 作品、穿戴甲、預約 */
+const radios = (name, list, on) => list.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span>${t}</span></label>`).join('');
+const wall = k => { $('.wall').innerHTML = S.works.filter(w => k === 'all' || w.kind === k).map(w => `<li><button type="button" data-open="work" data-id="${w.id}"><span class="ph">${photo(w.id, '', '(min-width:960px) 270px, (min-width:620px) 31vw, 46vw')}</span><b>${w.name}</b></button></li>`).join(''); };
+$('.kinds').insertAdjacentHTML('beforeend', radios('kind', Object.entries(S.kinds), 'all')); $('.kinds').addEventListener('change', e => wall(e.target.value)); wall('all');
+$('.own .shot').innerHTML = `<span class="ph">${photo('DV8BxzUETzn', '客人帶圖來做的生日派對款，每一指圖案都不同', '(min-width:620px) 46vw, 92vw')}</span>`;
+$('.goods').innerHTML = S.press.items.map(i => `<li><div><div class="ten"${i.hand ? '' : ' data-mine'}>${(i.hand ? i.hand.split('-') : hand).map(id => nail(id, 1)).join('')}</div><b>${i.name}</b><p class="tiny">${nt(i.price)} ${i.price == null ? todo() : ''}</p></div><button type="button" class="btn" data-open="order" data-id="${i.id}">訂這款</button></li>`).join('');
+$('.slot').innerHTML = S.open ? `<p>選幾個方便的時間，用 LINE 確認後才算約好。</p>${S.place ? `<p>${S.place}</p>` : todo('地點')}<button type="button" class="btn" data-open="book">選時間</button>` : `<p>${S.status}。想第一時間知道，可以先留個訊息。</p>${todo('開放日期、地點')}<button type="button" class="btn" data-open="notice">開放時通知我</button>`;
+$('.before').innerHTML = S.before.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+$('.links').innerHTML = `<a href="https://line.me/R/ti/p/${encodeURIComponent(S.line)}">LINE ${S.line}</a><a href="https://www.instagram.com/${S.ig}/">Instagram</a>`;
+tray(); document.documentElement.className = '';
+
+/* 視窗用到才載入，失敗下次再試 */
+let mod = null, tries = 0; const ctx = { S, V, nail, photo, todo, nt, copy, box: $('.box'), get hand() { return hand; } }, again = () => tries ? `&r=${tries}` : '';   /* 抓失敗的網址瀏覽器會記住，重試要換一個 */
+const load = () => mod ||= Promise.all([import('./order.js?v=a888df5a' + again()), import('./line.js?v=a888df5a' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-open]'); if (!b || b.closest('dialog')) return; try { (await load()).open(b.dataset.open, b.dataset.id); } catch (x) { console.warn(x); flash(b, '沒載入，再按一次'); } });
+/* 甲片都到了再抓字型；網路很慢就直接用手機的字，不搶流量 */
+const font = (n, f) => new FontFace(n, `url(fonts/${f}.woff2${V})`).load().then(x => document.fonts.add(x)).catch(() => {});
+const t0 = performance.now(), ready = () => Promise.all($$('.hands img').map(i => i.decode().catch(() => {})));
+ready().then(async () => { const slow = performance.now() - t0 > 1500 || navigator.connection?.saveData; if (!slow) await Promise.all([font('Cherry Bomb One', 'logo'), font('Huninn', 'text')]); load().catch(() => {}); });

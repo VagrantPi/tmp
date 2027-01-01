@@ -1,6 +1,6 @@
-import { SHOP as S } from '../content.js?v=a888df5a';
-import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=a888df5a';
-import { createView, nt } from './view.js?v=a888df5a';
+import { SHOP as S } from '../content.js?v=18b00dd2';
+import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=18b00dd2';
+import { createView, nt } from './view.js?v=18b00dd2';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], V = new URL(import.meta.url).search;
 const view = createView(S, id => `tips/${id}.avif${V}`), { nail, todo } = view;
 let hand = parse(S, new URLSearchParams(location.search).get('h')), at = 2, tab = 'a';
@@ -53,7 +53,7 @@ tray(); document.documentElement.className = '';
 
 /* 視窗用到才載入，失敗下次再試 */
 let mod = null, tries = 0; const ctx = { S, V, nail, photo, todo, nt, copy, box: $('.box'), get hand() { return hand; } }, again = () => tries ? `&r=${tries}` : '';   /* 抓失敗的網址瀏覽器會記住，重試要換一個 */
-const load = () => mod ||= Promise.all([import('./order.js?v=a888df5a' + again()), import('./line.js?v=a888df5a' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
+const load = () => mod ||= Promise.all([import('./order.js?v=18b00dd2' + again()), import('./line.js?v=18b00dd2' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-open]'); if (!b || b.closest('dialog')) return; try { (await load()).open(b.dataset.open, b.dataset.id); } catch (x) { console.warn(x); flash(b, '沒載入，再按一次'); } });
 /* 甲片都到了再抓字型；網路很慢就直接用手機的字，不搶流量 */
 const font = (n, f) => new FontFace(n, `url(fonts/${f}.woff2${V})`).load().then(x => document.fonts.add(x)).catch(() => {});

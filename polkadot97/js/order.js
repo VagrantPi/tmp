@@ -1,5 +1,5 @@
 /* 所有視窗：作品、客製詢問、預約、穿戴甲、傳到 LINE。填的資料只在記憶體裡，不存檔、不送到任何伺服器。 */
-import { FINGER } from './hand.js?v=a888df5a';
+import { FINGER } from './hand.js?v=18b00dd2';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), phone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const iso = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export function createBox(ctx) {

@@ -1,6 +1,6 @@
-import { SHOP as S } from '../content.js?v=9eeb6762';
-import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=9eeb6762';
-import { createView, nt } from './view.js?v=9eeb6762';
+import { SHOP as S } from '../content.js?v=4290fcad';
+import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=4290fcad';
+import { createView, nt } from './view.js?v=4290fcad';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], V = new URL(import.meta.url).search;
 const view = createView(S, id => `tips/${id}.avif${V}`), { nail, todo } = view;
 let hand = parse(S, new URLSearchParams(location.search).get('h')), at = 2, tab = 'a';
@@ -55,12 +55,12 @@ tray(); document.documentElement.className = '';
 
 /* 視窗用到才載入，失敗下次再試 */
 let mod = null, tries = 0; const ctx = { S, V, nail, photo, todo, nt, copy, box: $('.box'), get hand() { return hand; } }, again = () => tries ? `&r=${tries}` : '';   /* 抓失敗的網址瀏覽器會記住，重試要換一個 */
-const load = () => mod ||= Promise.all([import('./order.js?v=9eeb6762' + again()), import('./line.js?v=9eeb6762' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
+const load = () => mod ||= Promise.all([import('./order.js?v=4290fcad' + again()), import('./line.js?v=4290fcad' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-open]'); if (!b || b.closest('dialog')) return; try { (await load()).open(b.dataset.open, b.dataset.id); } catch (x) { console.warn(x); flash(b, '沒載入，再按一次'); } });
-/* 立體的手最後才載；網路慢、省流量、手機太舊就留用原本的手。網址加 ?3d=0 可以關掉 */
+/* 立體的手最後才載，載不到就留用原本的手 */
 async function three() {
-  const n = navigator.connection, q = new URLSearchParams(location.search).get('3d'); if (q === '0' || n?.saveData || (n?.effectiveType && n.effectiveType !== '4g') || navigator.deviceMemory < 2 || !('DecompressionStream' in window)) return;
-  try { const m = await import('./hand3d.js?v=9eeb6762'), s = await m.create({ hands, fgs, src: id => `tips/${id}.avif${V}`, onfail: () => { solid = null; } }); s.live(() => hand, () => at); solid = s; await s.start(hand, at); } catch (e) { solid = null; console.info('立體的手沒有開：', e.message); }
+  const q = new URLSearchParams(location.search).get('3d'); if (q !== '1') return;   // 手的樣子還沒定案，先只用原本的手；加 ?3d=1 才看得到
+  try { const m = await import('./hand3d.js?v=4290fcad'), s = await m.create({ hands, fgs, src: id => `tips/${id}.avif${V}`, onfail: () => { solid = null; } }); s.live(() => hand, () => at); solid = s; await s.start(hand, at); } catch (e) { solid = null; console.info('立體的手沒有開：', e.message); }
 }
 /* 甲片都到了再抓字型；網路很慢就直接用手機的字，不搶流量 */
 const font = (n, f) => new FontFace(n, `url(fonts/${f}.woff2${V})`).load().then(x => document.fonts.add(x)).catch(() => {});

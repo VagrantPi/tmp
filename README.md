@@ -11,6 +11,7 @@
 | `xiangkou/` | 巷口，自有品牌服飾店：分類、換色、庫存、購物袋、模擬結帳（超商／宅配、六種付款、折扣碼、發票）、訂單進度與退換（免費可商用照片、GSAP）。結帳在 `js/checkout.js`，接真的金流時從這裡換；換品牌先改 `content.js` 和 `photos/`，照片裁切與圖案合成在 `tools/photos.py`；推送前跑 `python3 xiangkou/tools/version.py`，測試：`node --test xiangkou/test/*.mjs` |
 | `dingbo/` | 丁伯牛肉麵，小吃店形象頁＋菜單＋點餐＋模擬結帳＋店家端（`kitchen.html`：叫號、快速點餐、桌況收款、報表關帳、賣完開關、桌號 QR Code，同一個瀏覽器內同步）（免費可商用照片、GSAP）。換店家先改 `content.js`，換照片後跑 `python3 dingbo/tools/photos.py`，推送前跑 `python3 dingbo/tools/version.py`，測試：`node --test dingbo/test/*.mjs` |
 | `polkadot97-booking/` | Polkadot97 Nail 預約系統的示範版（顧客預約頁＋店家後台，資料只存在瀏覽器）。這裡是建置產物，不要直接改；來源在另一個專案 `nail-booking`，用 `npm run build:mock` 產生後整個資料夾換掉。沒有列在首頁 |
+| `polkadot97-bear/` | 圓點熊，把 Polka dot 97 Nail logo 裡的熊捏成 3D 的互動頁（Blender 建模、three.js）：拖著轉、戳一下會晃、頭跟著游標，點指甲油圓點換腮紅。熊和店名取自該店 logo，不是虛構店家。模型在 `tools/bear.py`（`blender -b --factory-startup -P polkadot97-bear/tools/bear.py -- <輸出資料夾>`，加 `--views` 會算四個角度），算完把 `bear.glb` 放回來、`bear.png` 轉成 `bear.webp`；指甲油顏色在 `js/main.js` 最上面；多用了 three.js 別的類別時跑 `polkadot97-bear/tools/vendor.sh`。沒有列在首頁 |
 
 ## 新增一個網站
 1. 新增資料夾，裡面放 `index.html`，資源一律用相對路徑。
@@ -18,4 +19,4 @@
 3. 在根目錄 `index.html` 複製一段 `<li>`，改連結、封面、底色與說明。封面寫 `<img src="covers/名稱.webp" alt="…">` 就好。
 4. 跑 `python3 tools/covers.py`（需要 pillow），產生封面小檔與模糊預覽。
 
-純靜態、不需建置。店家與內容皆為虛構。GSAP 依其[標準授權](https://gsap.com/standard-license)使用；QR Code 使用 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）。
+純靜態、不需建置。除了 `polkadot97-bear/`，店家與內容皆為虛構。GSAP 依其[標準授權](https://gsap.com/standard-license)使用；QR Code 使用 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）；3D 使用 [three.js](https://github.com/mrdoob/three.js)（MIT）。

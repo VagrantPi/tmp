@@ -1,0 +1,45 @@
+/* 顏色都從 logo 取樣。--c 是圓點的格距，彩色圓點的位置用格數算，才會剛好落在底圖的格子上 */
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+:root{--cream:#FEFCF0;--ink:#574D3E;--c:clamp(38px,min(11.5vmin,7.2vw),128px);--ox:50%;--oy:50%}
+html,body{height:100%}
+body{position:relative;min-height:max(100svh,340px);overflow:hidden auto;background:var(--cream);color:var(--ink);font:400 17px/1.7 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.dots{--dot:#DF9E9D;position:absolute;inset:0;pointer-events:none;
+  --d:color-mix(in srgb,var(--dot) 24%,var(--cream));--spot:radial-gradient(circle,var(--d) calc(var(--c)*.17),transparent calc(var(--c)*.17 + 1px));
+  background:var(--cream);background-image:var(--spot),var(--spot);background-size:var(--c) var(--c);
+  background-position:calc(var(--ox) + var(--c)*.5) var(--y0),var(--ox) var(--y1);--y0:calc(var(--oy) + var(--c)*.5);--y1:var(--oy)}
+main{position:absolute;inset:0;overflow:clip}
+.stage{--s:min(104svh,74vw);position:absolute;width:var(--s);height:var(--s);left:39%;top:46.5%;translate:-50% -50%}
+.still,.bear{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bear{opacity:0;transition:opacity .35s;touch-action:pan-y;cursor:default;outline:0;border-radius:40%}
+.ready .bear{opacity:1}.ready .still{opacity:0;transition:opacity .2s .3s}
+.bear:focus-visible{outline:4px solid var(--ink);outline-offset:-12%}
+h1{position:absolute;left:calc(39% + min(104svh,74vw)*.15);top:55%;width:min(66svh,42vw);line-height:0;pointer-events:none}
+h1 img{width:100%;height:auto}
+.say{position:absolute;right:clamp(24px,5vw,80px);top:clamp(24px,7svh,72px);text-align:right;pointer-events:none}
+.now{display:inline-flex;align-items:center;gap:.5em;margin-top:.5em}
+.now::before{content:"";width:.9em;height:.9em;border-radius:50%;background:var(--now)}
+.polish button{position:absolute;left:calc(var(--ox) + var(--x)*var(--c));top:calc(var(--oy) + var(--y)*var(--c));translate:-50% -50%;
+  width:calc(var(--c)*.62);height:calc(var(--c)*.62);padding:0;border:0;border-radius:50%;background:var(--p);cursor:pointer;transition:scale .3s cubic-bezier(.3,1.8,.5,1)}
+.polish button::after{content:"";position:absolute;inset:-8px;border-radius:50%}   /* 圓點小的時候也好點 */
+.polish button:hover{scale:1.12}.polish button:active{scale:.9}
+.polish button[aria-pressed=true]{box-shadow:0 0 0 5px var(--cream),0 0 0 8px var(--ink)}
+.polish button:focus-visible{outline:4px solid var(--ink);outline-offset:10px}
+footer{position:absolute;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);bottom:max(14px,env(safe-area-inset-bottom));font-size:14px}
+a{color:inherit;text-underline-offset:.25em;margin-left:.8em;display:inline-block}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+
+/* 直式：圓點收到最上面兩排，熊在中間，字在熊下面 */
+@media (max-aspect-ratio:1/1){
+  :root{--c:clamp(62px,17.5vw,112px);--oy:calc(var(--c)*.62)}
+  .polish button{--x:var(--mx)!important;--y:var(--my)!important}
+  body{min-height:max(100svh,640px)}
+  .polish button::after{inset:0}
+  .stage{--s:min(118vw,55svh);left:50%;top:39%}
+  h1{left:50%;top:62.8%;translate:-50% 0;width:min(66vw,29svh)}
+  .polish button[aria-pressed=true]{z-index:1;box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--ink)}
+  .say{left:clamp(20px,5vw,80px);right:auto;top:auto;bottom:62px;text-align:left;font-size:15px;line-height:1.55}
+  .now{margin-top:.2em}
+  footer{line-height:1.5}footer a{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.bear,.still,.polish button{transition:none!important}}

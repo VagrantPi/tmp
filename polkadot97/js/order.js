@@ -1,5 +1,5 @@
 /* 所有視窗：作品、客製詢問、預約、穿戴甲、傳到 LINE。填的資料只在記憶體裡，不存檔、不送到任何伺服器。 */
-import { FINGER } from './hand.js?v=eff60f45';
+import { FINGER } from './hand.js?v=f85fd750';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), phone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const iso = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export function createBox(ctx) {
@@ -27,7 +27,7 @@ export function createBox(ctx) {
   async function see(calm) {
     const me = ++shown, id = tip.ids[tip.i], here = () => me === shown && view === 'tip' && box.open; eye?.stop();
     try {
-      if (!eye || eye.gone) { const r = tries ? `&r=${tries}` : ''; kit ||= await Promise.all([import('./nail3d.js?v=eff60f45' + r), import('../vendor/three.js?v=eff60f45' + r)]).catch(e => { tries++; throw e; }); if (!here()) return; const [m, three] = kit; eye = m.createViewer(three, ctx.src); eye.oncrash = () => { if (view === 'tip') flat(); }; }
+      if (!eye || eye.gone) { const r = tries ? `&r=${tries}` : ''; kit ||= await Promise.all([import('./nail3d.js?v=f85fd750' + r), import('../vendor/three.js?v=f85fd750' + r)]).catch(e => { tries++; throw e; }); if (!here()) return; const [m, three] = kit; eye = m.createViewer(three, ctx.src); eye.oncrash = () => { if (view === 'tip') flat(); }; }
       if (!await eye.show(id, calm) || !here()) return; const s = $('.see'); eye.canvas.setAttribute('role', 'img'); eye.canvas.setAttribute('aria-label', `${ctx.nameOf(id)}，立體的樣子，方向鍵可以轉`); s.append(eye.canvas); eye.start(); s.classList.add('solid'); $('.wait3').textContent = ''; $('.how').hidden = $('[data-zoom]').hidden = false;
     } catch (e) { console.info('單片 3D 沒有開：', e.message); if (here()) flat(); }
   }

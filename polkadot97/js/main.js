@@ -1,6 +1,6 @@
-import { SHOP as S } from '../content.js?v=eff60f45';
-import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=eff60f45';
-import { createView, nt } from './view.js?v=eff60f45';
+import { SHOP as S } from '../content.js?v=f85fd750';
+import { FINGER, mirror, nameOf, parse, row, same, shuffle, write } from './hand.js?v=f85fd750';
+import { createView, nt } from './view.js?v=f85fd750';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], V = new URL(import.meta.url).search;
 const view = createView(S, id => `tips/${id}.avif${V}`), { nail, todo } = view;
 let hand = parse(S, new URLSearchParams(location.search).get('h')), at = 2, tab = 'a';
@@ -56,15 +56,15 @@ tray(); document.documentElement.className = '';
 
 /* 視窗用到才載入，失敗下次再試 */
 let mod = null, tries = 0; const ctx = { S, V, nail, photo, todo, nt, copy, box: $('.box'), nameOf: id => nameOf(S, id), get hand() { return hand; }, get finger() { return FINGER[at]; }, get worn() { return hand[at]; }, wear: id => put(hand.with(at, id), [at]), src: id => `tips/${id}.avif${V}` }, again = () => tries ? `&r=${tries}` : '';   /* 抓失敗的網址瀏覽器會記住，重試要換一個 */
-const load = () => mod ||= Promise.all([import('./order.js?v=eff60f45' + again()), import('./line.js?v=eff60f45' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
+const load = () => mod ||= Promise.all([import('./order.js?v=f85fd750' + again()), import('./line.js?v=f85fd750' + again())]).then(([m, L]) => { ctx.L = L; return m.createBox(ctx); }).catch(e => { mod = null; tries++; throw e; });
 /* 點已經選好的那片，打開來看 3D */
 async function look(b, ids, i) { b.classList.add('wait'); try { (await load()).open('tip', { ids: [...ids], i }); } catch (x) { console.warn(x); $('.hint').textContent = '3D 沒載入，再按一次'; } b.classList.remove('wait'); }
 $('.goods').addEventListener('click', e => { const t = e.target.closest('.ten, [data-see]'); if (!t) return; const all = [...t.closest('li').querySelector('.ten').children], n = e.target.closest('.nail'), item = S.press.items[[...$('.goods').children].indexOf(t.closest('li'))]; look(t, item.hand ? item.hand.split('-') : hand, Math.max(0, all.indexOf(n))); });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-open]'); if (!b || b.closest('dialog')) return; try { (await load()).open(b.dataset.open, b.dataset.id); } catch (x) { console.warn(x); flash(b, '沒載入，再按一次'); } });
 /* 立體的手最後才載，載不到就留用原本的手 */
 async function three() {
-  const q = new URLSearchParams(location.search).get('3d'); if (q !== '1') return;   // 手的樣子還沒定案，先只用原本的手；加 ?3d=1 才看得到
-  try { const m = await import('./hand3d.js?v=eff60f45'), s = await m.create({ hands, fgs, src: id => `tips/${id}.avif${V}`, onfail: () => { solid = null; } }); s.live(() => hand, () => at); solid = s; await s.start(hand, at); } catch (e) { solid = null; console.info('立體的手沒有開：', e.message); }
+  const q = new URLSearchParams(location.search).get('3d'); if (q === '0') return;
+  try { const m = await import('./hand3d.js?v=f85fd750'), s = await m.create({ hands, fgs, src: id => `tips/${id}.avif${V}`, swap: () => { at = 9 - at; paint(); }, onfail: () => { solid = null; } }); solid = s; await s.start(() => [hand, at]); } catch (e) { solid = null; console.info('立體的手沒有開：', e.message); }
 }
 /* 甲片都到了再抓字型；網路很慢就直接用手機的字，不搶流量 */
 const font = (n, f) => new FontFace(n, `url(fonts/${f}.woff2${V})`).load().then(x => document.fonts.add(x)).catch(() => {});

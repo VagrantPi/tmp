@@ -1,13 +1,15 @@
 /* 單片甲片的立體檢視。正面是照片；厚度、背面和凸起的高低是推算的，照片沒拍到。
    輪廓直接從圖的透明邊緣描出來，所以立體熊的耳朵也會跟著凸出去。 */
 let T;   /* three.js 由 order.js 載好傳進來，抓失敗時才能換網址重試 */
-const HALF = .9, R = 1.07, THICK = .085, RING = 34, SEG = 128, still = matchMedia('(prefers-reduced-motion: reduce)');
+const HALF = .9, R = 1.07, THICK = .085, still = matchMedia('(prefers-reduced-motion: reduce)');
 /* 照片上看得出是凸起來的地方：[x, y, 半寬, 半高, 高度]，位置是圖的比例（左上角是 0） */
 const BUMP = { bear: [[.345, .48, .3, .24, .17], [.63, .485, .105, .085, .15], [.84, .215, .125, .1, .13], [.84, .76, .125, .1, .13]], a9: [[.69, .41, .27, .25, .2]], a8: [[.73, .32, .1, .07, .07]] };
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-function shape(img, id) {
-  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); const px = x.getImageData(0, 0, W, H).data;
+export const use = three => { T = three; };
+/* 手上的甲片比較小，用少一點的點（ring、seg）就夠；img 也可以是 canvas */
+export function shape(img, id, RING = 34, SEG = 128) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); const px = x.getImageData(0, 0, W, H).data;
   const bear = id === 'bear', k = bear ? 2.41 * HALF / W : 2 * HALF / W, mid = bear ? [1.126 / 2.41 * W, H / 2] : [W / 2, H / 2], alpha = (i, j) => i < 0 || j < 0 || i >= W || j >= H ? 0 : px[((j | 0) * W + (i | 0)) * 4 + 3];
   let rim = Array.from({ length: SEG }, (_, s) => { const a = s / SEG * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a); let r = Math.hypot(W, H) / 2; while (r > 4 && alpha(mid[0] + dx * r, mid[1] + dy * r) < 200) r -= .5; return r - 1.2; });
   for (let n = 0; n < 2; n++) rim = rim.map((r, i) => (rim.at(i - 1) + r * 2 + rim[(i + 1) % SEG]) / 4);
@@ -29,7 +31,7 @@ function shape(img, id) {
 }
 
 export function createViewer(three, src) {
-  T = three;
+  use(three);
   const canvas = document.createElement('canvas'); canvas.className = 'v3d'; canvas.tabIndex = 0;
   const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' }); if (!context) throw Error('這台不支援 3D');
   const gl = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: true }); gl.toneMapping = T.NoToneMapping;
